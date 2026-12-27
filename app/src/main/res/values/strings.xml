@@ -139,4 +139,10 @@
     <string name="conn_port_label">پورت</string>
     <string name="conn_scan">جست‌وجوی دستگاه</string>
     <string name="conn_auto_wifi">اتصال خودکار با وای‌فای</string>
+    <string name="motion_z_title">هشدار حرکت محور Z</string>
+    <string name="motion_z_body">محور Z به اندازه %1$s میلی‌متر پایین می‌رود (هدف: %2$s). فاصله نازل تا شیشه را بررسی کنید.</string>
+    <string name="motion_z_confirm">تأیید و حرکت</string>
+    <string name="motion_need_connect">برای حرکت، ابتدا به پرینتر متصل شوید.</string>
+    <string name="motion_unsupported">فرمورک انتخاب‌شده دستور حرکت را پشتیبانی نمی‌کند.</string>
+    <string name="motion_motors_off">خاموش کردن موتورها</string>
 </resources>
