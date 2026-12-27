@@ -405,7 +405,10 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                                     onToggleAutoConnect = viewModel::setAutoConnectUsb,
                                     onConnectUsb = { viewModel.connectToUsbDevice() },
                                     onDisconnect = { viewModel.disconnect() },
-                                    onSelectProfile = viewModel::setFirmwareProfile
+                                    onSelectProfile = viewModel::setFirmwareProfile,
+                                    onSaveWifi = viewModel::saveWifi,
+                                    onConnectWifi = viewModel::connectWifi,
+                                    onScanWifi = viewModel::scanWifi
                                 )
                             }
 

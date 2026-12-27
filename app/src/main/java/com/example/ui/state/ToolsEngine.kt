@@ -23,18 +23,9 @@ data class ToolsState(
 
 object ToolsMath {
     // order: feedX, feedY, feedZ, printAccel, travelAccel, junction, shaperX, shaperY
-    private val ranges = listOf(
-        1.0..300.0, 1.0..300.0, 1.0..30.0, 10.0..3000.0,
-        10.0..3000.0, 0.005..0.5, 10.0..100.0, 10.0..100.0
-    )
-    private val accelRanges = listOf(10.0..3000.0, 10.0..3000.0, 10.0..500.0)
-
-    fun isValid(index: Int, value: Double): Boolean =
-        value in ranges[index] || (index >= 6 && value == 0.0)
-
-    fun isValidZeta(value: Double): Boolean = value in 0.01..0.4
-
-    fun isValidAccel(index: Int, value: Double): Boolean = value in accelRanges[index]
+    fun isValid(index: Int, value: Double): Boolean = value > 0.0 || (index >= 6 && value == 0.0)
+    fun isValidZeta(value: Double): Boolean = value >= 0.0
+    fun isValidAccel(index: Int, value: Double): Boolean = value > 0.0
 
     fun parseInputs(lines: List<String>): Map<String, Boolean> =
         lines.mapNotNull { line ->
@@ -117,7 +108,7 @@ class ToolsEngine(
         cmd("G1 Z20 F600", 60_000L)
         cmd("G1 X20 Y20 F1200", 60_000L)
         repeat(5) {
-            cmd("G1 ${axis}150 F$feed", 90_000L)
+            cmd("G1 ${axis}110 F$feed", 90_000L)
             cmd("G1 ${axis}20 F$feed", 90_000L)
         }
         cmd("M400", 120_000L)

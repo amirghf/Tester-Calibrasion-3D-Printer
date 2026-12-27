@@ -258,6 +258,8 @@
 - MT_DBG_33 | 2.2 | PrinterViewModel.motionBlocked | حرکت دستی هنگام عملیات دیگر رد شد | motionBlocked | فقط هنگام عملیات نیمه‌کاره
 - MT_DBG_34 | 1.2 | PrinterViewModel.closeTransportInternal | پاک شدن وضعیت ارتباط | linkStateReset | با هر اتصال تازه یا قطع
 - MT_DBG_35 | 11.2 | AppNavigation.AboutMeDialog | باز شدن درباره من | about | با هر باز شدن یک خط
+- MT_DBG_36 | 1.2 | PrinterViewModel.connectWifi | wifi=connected یا failed
+- MT_DBG_37 | 1.2 | PrinterViewModel.scanWifi | found=آدرس یا null
 
 
 

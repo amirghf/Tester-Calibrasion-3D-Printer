@@ -44,12 +44,16 @@ fun ConnectionScreen(
     onConnectUsb: () -> Unit,
     onDisconnect: () -> Unit,
     onSelectProfile: (String) -> Unit,
+    onSaveWifi: (String, String, Boolean) -> Unit,
+    onConnectWifi: () -> Unit,
+    onScanWifi: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var mode by rememberSaveable { mutableStateOf("cable") }
-    var ip by rememberSaveable { mutableStateOf("") }
-    var port by rememberSaveable { mutableStateOf("") }
-    var wifiAuto by rememberSaveable { mutableStateOf(false) }
+    val cfg = uiState.machineConfig
+    var ip by rememberSaveable(cfg.wifiHost) { mutableStateOf(cfg.wifiHost) }
+    var port by rememberSaveable(cfg.wifiPort) { mutableStateOf(if (cfg.wifiPort > 0) cfg.wifiPort.toString() else "") }
+    val wifiAuto = cfg.wifiAutoConnect
     val state = uiState.connectionState
     val connecting = state is ConnectionState.Connecting ||
         state is ConnectionState.RequestingPermission
@@ -130,8 +134,8 @@ fun ConnectionScreen(
                             modifier = Modifier.fillMaxWidth().testTag("wifi_port")
                         )
                         OutlinedButton(
-                            onClick = {},
-                            enabled = false,
+                            onClick = { onScanWifi(port) },
+                            enabled = !uiState.isConnected && !connecting,
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
@@ -168,7 +172,7 @@ fun ConnectionScreen(
                                 if (mode == "cable") {
                                     onToggleAutoConnect(it); dbg("06", "auto=$it")
                                 } else {
-                                    wifiAuto = it; dbg("10", "wifiAuto=$it")
+                                    onSaveWifi(ip, port, it); dbg("10", "wifiAuto=$it")
                                 }
                             },
                             modifier = Modifier.testTag("auto_connect_switch")
@@ -177,16 +181,21 @@ fun ConnectionScreen(
                 }
             }
 
-            val cableConnected = mode == "cable" && uiState.isConnected
+            val cableConnected = uiState.isConnected
             Button(
                 onClick = {
                     if (uiState.isConnected) {
                         dbg("08", "disconnect"); onDisconnect()
                     } else {
-                        dbg("07", "connect"); onRefreshUsb(); onConnectUsb()
+                        dbg("07", "connect")
+                        if (mode == "cable") {
+                            onRefreshUsb(); onConnectUsb()
+                        } else {
+                            onSaveWifi(ip, port, wifiAuto); onConnectWifi()
+                        }
                     }
                 },
-                enabled = mode == "cable" && !connecting,
+                enabled = !connecting,
                 shape = RoundedCornerShape(18.dp),
                 colors = if (cableConnected) ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,
@@ -212,7 +221,7 @@ fun ConnectionScreen(
                 )
             }
 
-            if (mode == "cable" && state is ConnectionState.Error) {
+            if (state is ConnectionState.Error) {
                 Text(state.messageFa, color = MaterialTheme.colorScheme.error)
             }
         }

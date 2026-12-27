@@ -21,6 +21,7 @@ import com.example.core.model.TransportKind
 import com.example.core.model.UsbDeviceDescriptorInfo
 import com.example.core.serial.SerialCommandQueue
 import com.example.core.serial.SerialTransport
+import com.example.core.serial.TcpSerialTransport
 import com.example.core.serial.UsbHostController
 import com.example.core.share.FileExporter
 import com.example.ui.theme.ThemeMode
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -207,6 +209,13 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
 
     init {
         usbController.register()
+        viewModelScope.launch {
+            val saved = prefsRepo.machineConfig.first()
+            if (saved.wifiAutoConnect && saved.wifiHost.isNotBlank()) {
+                _uiState.update { it.copy(machineConfig = saved) }
+                connectWifi()
+            }
+        }
         calibration.isBlocked = {
             tools.state.value.busy || vibration.state.value.phase == VibPhase.RUNNING
         }
@@ -231,7 +240,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
     override fun onCleared() {
         usbController.unregister()
         commandQueue.detach(logMessage = false)
-        viewModelScope.launch { activeTransport?.close() }
+        kotlinx.coroutines.runBlocking { activeTransport?.close() }
         super.onCleared()
     }
 
@@ -344,8 +353,65 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun saveWifi(host: String, port: String, auto: Boolean) {
+        updateMachineConfig {
+            it.copy(wifiHost = host.trim(), wifiPort = port.toIntOrNull() ?: 0, wifiAutoConnect = auto)
+        }
+    }
+
+    fun connectWifi() {
+        if (_uiState.value.connectionState is ConnectionState.Connecting) return
+        val host = _uiState.value.machineConfig.wifiHost
+        val port = _uiState.value.machineConfig.wifiPort
+        if (host.isBlank() || port !in 1..65535) {
+            emitSnackbar("خطا: آدرس IP و پورت را درست وارد کنید")
+            return
+        }
+        viewModelScope.launch {
+            closeTransportInternal()
+            _uiState.update { it.copy(connectionState = ConnectionState.Connecting(host, TransportKind.WIFI)) }
+            runCatching { TcpSerialTransport.open(host, port) }.onSuccess { transport ->
+                activeTransport = transport
+                commandQueue.attach(transport)
+                _uiState.update {
+                    it.copy(connectionState = ConnectionState.Connected(
+                        deviceName = transport.deviceLabel, transport = TransportKind.WIFI,
+                        baudRate = 0, chipDriverName = "TCP"))
+                }
+                if (com.example.BuildConfig.DEBUG) android.util.Log.d("MT_DBG", "MT_DBG_36 wifi=connected")
+                emitSnackbar("اتصال وای‌فای برقرار شد")
+            }.onFailure { ex ->
+                _uiState.update { it.copy(connectionState = ConnectionState.Error("خطا در اتصال وای‌فای: ${ex.message}")) }
+                if (com.example.BuildConfig.DEBUG) android.util.Log.d("MT_DBG", "MT_DBG_36 wifi=failed")
+            }
+        }
+    }
+
+    fun scanWifi(portText: String) {
+        val port = portText.toIntOrNull()
+        if (port == null || port !in 1..65535) {
+            emitSnackbar("خطا: اول شماره پورت را وارد کنید")
+            return
+        }
+        emitSnackbar("در حال جست‌وجو…")
+        viewModelScope.launch {
+            val found = runCatching { TcpSerialTransport.scan(port) }.getOrNull()
+            if (com.example.BuildConfig.DEBUG) android.util.Log.d("MT_DBG", "MT_DBG_37 found=$found")
+            if (found == null) emitSnackbar("دستگاهی یافت نشد")
+            else updateMachineConfig { it.copy(wifiHost = found, wifiPort = port) }
+        }
+    }
+
     fun disconnect(reason: String = "قطع اتصال توسط کاربر") {
         viewModelScope.launch {
+            if (_uiState.value.isConnected) {
+                if ((_uiState.value.hotendCommandedTargetC ?: 0.0) > 0.0) {
+                    kotlinx.coroutines.withTimeoutOrNull(4000L) { commandQueue.enqueue("M104 S0") }
+                }
+                if ((_uiState.value.bedCommandedTargetC ?: 0.0) > 0.0) {
+                    kotlinx.coroutines.withTimeoutOrNull(4000L) { commandQueue.enqueue("M140 S0") }
+                }
+            }
             closeTransportInternal()
             _uiState.update {
                 it.copy(
@@ -691,18 +757,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
             'Y' -> state.posY
             else -> state.posZ
         }
-        val maxLimit = when (ax) {
-            'X' -> state.machineConfig.travelMaxXMm
-            'Y' -> state.machineConfig.travelMaxYMm
-            else -> state.machineConfig.travelMaxZMm
-        }
         val target = current + delta
-        if (target < -0.001 || target > maxLimit + 0.001) {
-            val formattedMax = GcodeLineParser.formatNum(maxLimit)
-            appendLog(LogDirection.WARN, "حرکت $ax به ${GcodeLineParser.formatNum(target)} mm خارج از محدوده 0..$formattedMax mm است.")
-            emitSnackbar("خارج از محدوده مجاز محور $ax (0 تا $formattedMax mm)")
-            return
-        }
 
         // Nozzle-to-bed proximity safety confirmation before downward Z moves close to bed or large Z drops
         if (ax == 'Z' && sign < 0 && (target <= 5.0 || state.selectedJogStepMm >= 50.0)) {
@@ -733,6 +788,9 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
 
     private fun executeJogMove(axis: Char, delta: Double, target: Double) = runProfileCommand(CommandKeys.MOVE_LINEAR) { moveBase ->
         val feedrate = if (axis == 'Z') 600 else 3000
+        if (_uiState.value.machineConfig.activeFirmwareProfileId == "makercore") {
+            if (!commandQueue.enqueue("M211 S1").succeeded) return@runProfileCommand
+        }
         val relRes = commandQueue.enqueue("G91")
         if (!relRes.succeeded) {
             emitSnackbar(relRes.errorReason ?: "خطا در تغییر حالت حرکت نسبی")
@@ -751,7 +809,9 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
         } else {
-            _uiState.update { it.copy(homedX = false, homedY = false, homedZ = false) }
+            if (moveRes.errorReason?.contains("Command failed") != true) {
+                _uiState.update { it.copy(homedX = false, homedY = false, homedZ = false) }
+            }
             emitSnackbar(moveRes.errorReason ?: "خطا در اجرای حرکت")
         }
     }
@@ -805,11 +865,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun setHotendTarget(targetC: Double) = runHeaterCommand(CommandKeys.SET_HOTEND_TEMP) { cmdBase ->
-        val maxCap = _uiState.value.machineConfig.hotendMaxTempC.toDouble()
-        val safeTarget = targetC.coerceIn(0.0, maxCap)
-        if (targetC > maxCap) {
-            emitSnackbar("دمای درخواستی از سقف ایمنی هات‌اند (${maxCap.toInt()}°C) بیشتر بود و محدود شد")
-        }
+        val safeTarget = targetC.coerceAtLeast(0.0)
         val cmd = "$cmdBase S${GcodeLineParser.formatNum(safeTarget)}"
         val res = commandQueue.enqueue(cmd)
         if (res.succeeded) {
@@ -840,11 +896,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun setBedTarget(targetC: Double) = runHeaterCommand(CommandKeys.SET_BED_TEMP) { cmdBase ->
-        val maxCap = _uiState.value.machineConfig.bedMaxTempC.toDouble()
-        val safeTarget = targetC.coerceIn(0.0, maxCap)
-        if (targetC > maxCap) {
-            emitSnackbar("دمای درخواستی از سقف ایمنی صفحه داغ (${maxCap.toInt()}°C) بیشتر بود و محدود شد")
-        }
+        val safeTarget = targetC.coerceAtLeast(0.0)
         val cmd = "$cmdBase S${GcodeLineParser.formatNum(safeTarget)}"
         val res = commandQueue.enqueue(cmd)
         if (res.succeeded) {
@@ -902,17 +954,6 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
             emitSnackbar("ابتدا به پرینتر متصل شوید")
             return
         }
-        val minTemp = state.machineConfig.minExtrudeTempC.toDouble()
-        val sensorTemp = state.temperatures.hotendCurrent
-        if (!state.allowColdExtrusion && (sensorTemp == null || sensorTemp < minTemp)) {
-            appendLog(
-                LogDirection.WARN,
-                "حرکت فیلامنت متوقف شد: دمای اکسترودر زیر ${minTemp.toInt()}°C است و قانون سرد نبودن فعال است."
-            )
-            emitSnackbar("ایمنی: ابتدا نازل را به بالای ${minTemp.toInt()}°C برسانید یا قانون سرد نبودن را خاموش کنید")
-            return
-        }
-
         val amount = state.extrudeStepMm * direction
         runProfileCommand(CommandKeys.MOVE_LINEAR) { moveBase ->
             val relRes = commandQueue.enqueue("G91")

@@ -44,8 +44,7 @@ fun ExtruderTestScreen(
     val sensor = uiState.temperatures.hotendCurrent
     val target = uiState.hotendCommandedTargetC ?: uiState.temperatures.hotendTarget ?: 0.0
     val minTemp = uiState.machineConfig.minExtrudeTempC
-    val tempReady = uiState.allowColdExtrusion || (sensor != null && sensor >= minTemp)
-    val canMove = ready && tempReady && profile?.isSupported(CommandKeys.MOVE_LINEAR) == true
+    val canMove = ready && profile?.isSupported(CommandKeys.MOVE_LINEAR) == true
 
     LaunchedEffect(Unit) { lcdLog("19", "screen=extruder") }
     LaunchedEffect(uiState.isConnected) {

@@ -23,6 +23,9 @@ data class MachineConfig(
     val minExtrudeTempC: Int = 170,
     val defaultBaudRate: Int = 115200,
     val autoConnectUsb: Boolean = true,
+    val wifiHost: String = "",
+    val wifiPort: Int = 0,
+    val wifiAutoConnect: Boolean = false,
     val activeFirmwareProfileId: String = "makercore",
     val themeModeName: String = ThemeMode.DARK.name
 ) {

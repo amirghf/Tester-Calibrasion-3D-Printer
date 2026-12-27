@@ -2,7 +2,8 @@ package com.example.core.model
 
 enum class TransportKind(val labelFa: String) {
     NONE("نامشخص"),
-    USB("USB OTG")
+    USB("USB OTG"),
+    WIFI("وای‌فای")
 }
 
 sealed class ConnectionState {

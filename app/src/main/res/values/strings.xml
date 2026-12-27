@@ -251,8 +251,8 @@
     <string name="tune_max_acc_x">بیشینه شتاب X (mm/s²)</string>
     <string name="tune_max_acc_y">بیشینه شتاب Y (mm/s²)</string>
     <string name="tune_max_acc_z">بیشینه شتاب Z (mm/s²)</string>
-    <string name="tune_damp_x">میرایی X (0.01 تا 0.4)</string>
-    <string name="tune_damp_y">میرایی Y (0.01 تا 0.4)</string>
+    <string name="tune_damp_x">میرایی X</string>
+    <string name="tune_damp_y">میرایی Y</string>
     <string name="tune_info_load">برای تغییر مقادیر، اول «خواندن مقادیر ذخیره‌شده» را بزن.</string>
     <string name="tune_no_m201">فرمویر بیشینه شتاب محورها (M201) را گزارش نکرد.</string>
     <string name="tune_high_accel">شتاب بالا است؛ احتمال لرزش و پرش موتور بیشتر می‌شود.</string>
@@ -260,7 +260,7 @@
     <string name="msg_cold_on">محافظت اکسترود سرد خاموش است.</string>
     <string name="msg_hotend_on">هیتر نازل روشن است.</string>
     <string name="msg_bed_on">هیتر صفحه داغ روشن است.</string>
-    <string name="conn_wifi_unsupported">وای‌فای هنوز در فرمویر پشتیبانی نمی‌شود. از کابل استفاده کنید.</string>
+    <string name="conn_wifi_unsupported">وای‌فای فقط وقتی کار می‌کند که فرمویر و ماژول وای‌فای دستگاه ارتباط TCP داشته باشند.</string>
     <string name="about_desc">نرم‌افزار تست و کالیبراسیون پرینتر سه‌بعدی: حرکت محورها، سنسورها، کالیبراسیون، تنظیم لرزش و تست گرمایش.</string>
     <string name="about_app_version">ورژن نرم‌افزار</string>
     <string name="about_date">تاریخ ساخت</string>

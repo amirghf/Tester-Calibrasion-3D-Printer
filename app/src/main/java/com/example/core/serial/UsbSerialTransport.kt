@@ -36,7 +36,7 @@ class UsbSerialTransport(
 
     override val kind: TransportKind = TransportKind.USB
 
-    private val _incomingLines = MutableSharedFlow<String>(extraBufferCapacity = 256)
+    private val _incomingLines = MutableSharedFlow<String>(extraBufferCapacity = 4096)
     override val incomingLines: Flow<String> = _incomingLines.asSharedFlow()
 
     private val _disconnectEvents = MutableSharedFlow<String>(extraBufferCapacity = 8)

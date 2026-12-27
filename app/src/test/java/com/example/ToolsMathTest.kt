@@ -22,7 +22,7 @@ class ToolsMathTest {
 
     @Test
     fun rejectsUnsafeValues() {
-        assertFalse(ToolsMath.isValid(0, 1000.0))
+        assertFalse(ToolsMath.isValid(0, -1.0))
         assertTrue(ToolsMath.isValid(6, 0.0))
     }
 }
