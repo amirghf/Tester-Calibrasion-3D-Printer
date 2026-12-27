@@ -93,6 +93,8 @@ import com.example.R
 import com.example.ui.components.GlobalStatusBanners
 import com.example.ui.components.LtrText
 import com.example.ui.components.StatusPill
+import com.example.ui.screens.calibration.AxisCalibrationScreen
+import com.example.ui.screens.calibration.NozzleCalibrationScreen
 import com.example.ui.screens.connection.ConnectionScreen
 import com.example.ui.screens.log.LogScreen
 import com.example.ui.screens.motion.MotionScreen
@@ -383,78 +385,19 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                             }
 
                             composable(Routes.CAL_X) {
-                                UpcomingStageScreen(
-                                    stageLabel = "مرحله بعد",
-                                    title = stringResource(R.string.title_cal_x),
-                                    description = "ویزارد محاسبه دقیق steps/mm محور X با حرکت مشخص و ورود مقدار اندازه‌گیری‌شده، بررسی جهت موتور و طول مفید حرکت.",
-                                    icon = Icons.Rounded.SwapHoriz,
-                                    plannedItems = listOf(
-                                        "حرکت مرجع و ورود اندازه واقعی با کولیس",
-                                        "محاسبه خودکار مقدار جدید M92 X",
-                                        "بررسی جهت موتور و محدوده مفید محور X"
-                                    ),
-                                    onGoToConnection = { navigateTab(Routes.CONNECTION) }
-                                )
+                                AxisCalibrationScreen('X', uiState.eepromSettings?.stepsPerMm?.x, uiState.machineConfig.minExtrudeTempC)
                             }
-
                             composable(Routes.CAL_Y) {
-                                UpcomingStageScreen(
-                                    stageLabel = "مرحله بعد",
-                                    title = stringResource(R.string.title_cal_y),
-                                    description = "ویزارد محاسبه دقیق steps/mm محور Y تسمه‌ای، بررسی جهت موتور و طول مفید حرکت.",
-                                    icon = Icons.Rounded.SwapVert,
-                                    plannedItems = listOf(
-                                        "حرکت مرجع و ورود اندازه واقعی محور Y",
-                                        "محاسبه خودکار مقدار جدید M92 Y",
-                                        "بررسی کشش تسمه، جهت و طول مفید"
-                                    ),
-                                    onGoToConnection = { navigateTab(Routes.CONNECTION) }
-                                )
+                                AxisCalibrationScreen('Y', uiState.eepromSettings?.stepsPerMm?.y, uiState.machineConfig.minExtrudeTempC)
                             }
-
                             composable(Routes.CAL_Z) {
-                                UpcomingStageScreen(
-                                    stageLabel = "مرحله بعد",
-                                    title = stringResource(R.string.title_cal_z),
-                                    description = "کالیبراسیون steps/mm محور Z با اندازه‌گیری ارتفاع، محدوده حرکت و نقطه Safe Home.",
-                                    icon = Icons.Rounded.Height,
-                                    plannedItems = listOf(
-                                        "محاسبه دقیق M92 Z بر اساس ارتفاع واقعی",
-                                        "بررسی محدوده حرکت و نقطه Safe Home",
-                                        "آزمایش جهت، روانی و رفت‌وبرگشت موتور Z"
-                                    ),
-                                    onGoToConnection = { navigateTab(Routes.CONNECTION) }
-                                )
+                                AxisCalibrationScreen('Z', uiState.eepromSettings?.stepsPerMm?.z, uiState.machineConfig.minExtrudeTempC)
                             }
-
                             composable(Routes.CAL_NOZZLE) {
-                                UpcomingStageScreen(
-                                    stageLabel = "مرحله بعد",
-                                    title = stringResource(R.string.title_cal_nozzle),
-                                    description = "تنظیم افست Z نازل با روش کاغذ مرحله‌به‌مرحله (گام‌های 0.05 و 0.01 mm)، نمایش مقدار قبلی و جدید، ثبت M851 و تنظیم افست X/Y سنسور BLTouch.",
-                                    icon = Icons.Rounded.LinearScale,
-                                    plannedItems = listOf(
-                                        "روش کاغذ مرحله‌به‌مرحله با گام‌های دقیق 0.05 و 0.01",
-                                        "ثبت افست با M851 و بازخوانی برای تأیید",
-                                        "بررسی قرار داشتن نقطه Probe داخل شیشه 200×200"
-                                    ),
-                                    onGoToConnection = { navigateTab(Routes.CONNECTION) }
-                                )
+                                NozzleCalibrationScreen()
                             }
-
                             composable(Routes.CAL_EXTRUDER) {
-                                UpcomingStageScreen(
-                                    stageLabel = "مرحله بعد",
-                                    title = stringResource(R.string.title_cal_extruder),
-                                    description = "کالیبراسیون E-steps موتور اکسترودر تنها بالای حداقل دمای ایمن نازل، با اندازه‌گیری طول فیلامنت اکسترودشده.",
-                                    icon = Icons.Rounded.PrecisionManufacturing,
-                                    plannedItems = listOf(
-                                        "قفل ایمنی دما پیش از هرگونه اکسترود",
-                                        "فرمان اکسترود 100mm و محاسبه M92 E جدید",
-                                        "ذخیره و بازخوانی جهت تأیید مقدار E"
-                                    ),
-                                    onGoToConnection = { navigateTab(Routes.CONNECTION) }
-                                )
+                                AxisCalibrationScreen('E', uiState.eepromSettings?.stepsPerMm?.e, uiState.machineConfig.minExtrudeTempC)
                             }
 
                             composable(Routes.MOTION_TUNING) {
