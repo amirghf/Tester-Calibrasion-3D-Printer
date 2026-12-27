@@ -166,8 +166,19 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private suspend fun engineSend(command: String, timeoutMs: Long): com.example.core.serial.CommandExecutionResult {
+        val profileId = _uiState.value.machineConfig.activeFirmwareProfileId
+        val alwaysAllowed = command == "M105" || command == "M119" || command == "M104 S0"
+        if (profileId != "makercore" && !alwaysAllowed) {
+            return com.example.core.serial.CommandExecutionResult(
+                command, false, emptyList(), "این ابزار فقط با Maker Core firmware کار می‌کند"
+            )
+        }
         invalidateHomeIfMoving(command)
-        return commandQueue.enqueue(command, timeoutMs = timeoutMs)
+        val result = commandQueue.enqueue(command, timeoutMs = timeoutMs)
+        if (command == "M302 P0" && result.succeeded) {
+            _uiState.update { it.copy(allowColdExtrusion = false) }
+        }
+        return result
     }
 
     /** After an outside move the app no longer knows the position. */
@@ -196,6 +207,9 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
 
     init {
         usbController.register()
+        calibration.isBlocked = {
+            tools.state.value.busy || vibration.state.value.phase == VibPhase.RUNNING
+        }
         viewModelScope.launch {
             prefsRepo.machineConfig.collect { saved ->
                 _uiState.update { state ->
@@ -281,6 +295,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun connectToUsbDevice(deviceId: Int? = _uiState.value.selectedUsbDeviceId) {
+        if (_uiState.value.connectionState is ConnectionState.Connecting) return
         if (deviceId == null) {
             emitSnackbar("ابتدا یک دستگاه USB سریال انتخاب کنید")
             return
@@ -496,9 +511,21 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
             emitSnackbar("ابتدا به پرینتر متصل شوید")
             return
         }
+        if (trimmed.any { it.code > 127 }) {
+            emitSnackbar("خطا: دستور فقط با حروف و عدد انگلیسی نوشته شود")
+            return
+        }
+        val upper = trimmed.uppercase()
+        val word = upper.substringBefore(' ')
+        val alwaysAllowed = word in listOf("M105", "M112", "M114", "M115", "M119", "M503") ||
+            upper == "M104 S0" || upper == "M140 S0"
+        if (!alwaysAllowed && motionBlocked()) return
         invalidateHomeIfMoving(trimmed)
+        val slow = listOf("G28", "G29", "M109", "M190", "M303", "M400")
+        val timeout = if (word in slow) 120_000L else 15_000L
         viewModelScope.launch {
-            commandQueue.enqueue(trimmed)
+            val result = commandQueue.enqueue(trimmed, timeoutMs = timeout)
+            if (!result.succeeded) emitSnackbar("خطا: ${result.errorReason.orEmpty()}")
         }
     }
 
@@ -724,6 +751,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
         } else {
+            _uiState.update { it.copy(homedX = false, homedY = false, homedZ = false) }
             emitSnackbar(moveRes.errorReason ?: "خطا در اجرای حرکت")
         }
     }
@@ -946,6 +974,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         calibration.reset()
         tools.reset()
         vibration.stop()
+        _uiState.update { it.copy(isThermistorError = false) }
         _uiState.update {
             it.copy(
                 homedX = false, homedY = false, homedZ = false,

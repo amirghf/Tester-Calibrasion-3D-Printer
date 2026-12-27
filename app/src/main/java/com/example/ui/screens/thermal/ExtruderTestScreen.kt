@@ -37,7 +37,8 @@ fun ExtruderTestScreen(
     val status = LocalStatusColors.current
     val profile = uiState.activeProfile
     val ready = uiState.isConnected && !uiState.isFirmwareCommandRunning
-    val canHeat = ready && !uiState.isThermistorError &&
+    val heaterOn = (uiState.hotendCommandedTargetC ?: uiState.temperatures.hotendTarget ?: 0.0) > 0.0
+    val canHeat = uiState.isConnected && (heaterOn || !uiState.isThermistorError) &&
         profile?.isSupported(CommandKeys.SET_HOTEND_TEMP) == true
     val canCold = ready && profile?.isSupported(CommandKeys.ALLOW_COLD_EXTRUSION) == true
     val sensor = uiState.temperatures.hotendCurrent

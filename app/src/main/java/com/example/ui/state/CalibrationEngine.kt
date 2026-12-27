@@ -47,6 +47,7 @@ class CalibrationEngine(
     private val _state = MutableStateFlow(CalState())
     val state: StateFlow<CalState> = _state.asStateFlow()
 
+    var isBlocked: () -> Boolean = { false }
     private var job: Job? = null
     private var meshWasOn = false
     private var softWasOn = true
@@ -55,6 +56,7 @@ class CalibrationEngine(
 
     fun start(axis: Char) = launchTask {
         _state.value = CalState(axis = axis, busy = true)
+        if (isBlocked()) throw CalFail(CalError.COMMAND, "busy")
         val lines = prepareSettings()
         val saved = GcodeLineParser.parseM503Settings(lines).stepsPerMm
         val steps = when (axis) {
@@ -113,6 +115,7 @@ class CalibrationEngine(
 
     fun startNozzle() = launchTask {
         _state.value = CalState(axis = 'N', busy = true)
+        if (isBlocked()) throw CalFail(CalError.COMMAND, "busy")
         val lines = prepareSettings()
         val oldZ = probeZ(lines) ?: throw CalFail(CalError.BAD_VALUE, "Probe Offset")
         cmd("M420 S0")

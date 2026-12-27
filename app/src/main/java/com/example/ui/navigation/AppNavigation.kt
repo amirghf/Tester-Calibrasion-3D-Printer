@@ -69,6 +69,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -109,7 +110,6 @@ import com.example.ui.screens.sensors.SensorsScreen
 import com.example.ui.screens.tuning.TuningHost
 import com.example.ui.screens.thermal.BedTestScreen
 import com.example.ui.screens.thermal.ExtruderTestScreen
-import com.example.ui.screens.upcoming.UpcomingStageScreen
 import com.example.ui.state.PrinterViewModel
 import com.example.ui.theme.LocalStatusColors
 import com.example.ui.theme.MonoTextStyles
@@ -162,6 +162,8 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
     val currentRoute = backStackEntry?.destination?.route ?: Routes.CONNECTION
     val snackbarHostState = remember { SnackbarHostState() }
     val statusColors = LocalStatusColors.current
+    val rootView = androidx.compose.ui.platform.LocalView.current
+    SideEffect { rootView.keepScreenOn = uiState.isConnected }
 
     var showAboutDialog by remember { mutableStateOf(false) }
     var pendingLeaveRoute by remember { mutableStateOf<String?>(null) }

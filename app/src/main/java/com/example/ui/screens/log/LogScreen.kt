@@ -93,15 +93,22 @@ fun LogScreen(
 
     val filteredLogs = uiState.logs.filter { entry ->
         val q = uiState.logSearchQuery.trim()
-        q.isEmpty() || entry.message.contains(q, ignoreCase = true) ||
-            entry.direction.tag.contains(q, ignoreCase = true)
+        val typeMatches = when (uiState.logFilter) {
+            LogFilter.ALL -> true
+            LogFilter.TX -> entry.direction == LogDirection.TX
+            LogFilter.RX -> entry.direction == LogDirection.RX
+            LogFilter.ERRORS -> entry.direction == LogDirection.ERROR || entry.direction == LogDirection.WARN
+            LogFilter.SYSTEM -> entry.direction == LogDirection.SYSTEM
+        }
+        typeMatches && (q.isEmpty() || entry.message.contains(q, ignoreCase = true) ||
+            entry.direction.tag.contains(q, ignoreCase = true))
     }
     LaunchedEffect(Unit) {
         if (com.example.BuildConfig.DEBUG) android.util.Log.d("MT_DBG", "MT_DBG_23 screen=log")
     }
 
     val listState = rememberLazyListState()
-    LaunchedEffect(filteredLogs.size, uiState.logAutoScroll) {
+    LaunchedEffect(filteredLogs.lastOrNull()?.id, uiState.logAutoScroll) {
         if (uiState.logAutoScroll && filteredLogs.isNotEmpty()) {
             listState.animateScrollToItem(filteredLogs.lastIndex)
         }
@@ -200,6 +207,19 @@ fun LogScreen(
             }
 
 
+
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                LogFilter.entries.forEach { filter ->
+                    FilterChip(
+                        selected = uiState.logFilter == filter,
+                        onClick = { onFilterChange(filter) },
+                        label = { Text(filter.labelFa) }
+                    )
+                }
+            }
 
             // Log viewport
             Surface(

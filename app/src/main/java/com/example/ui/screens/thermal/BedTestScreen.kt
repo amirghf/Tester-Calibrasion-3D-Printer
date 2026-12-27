@@ -26,8 +26,8 @@ fun BedTestScreen(
     modifier: Modifier = Modifier
 ) {
     val status = LocalStatusColors.current
-    val canHeat = uiState.isConnected && !uiState.isFirmwareCommandRunning &&
-        !uiState.isThermistorError &&
+    val heaterOn = (uiState.bedCommandedTargetC ?: uiState.temperatures.bedTarget ?: 0.0) > 0.0
+    val canHeat = uiState.isConnected && (heaterOn || !uiState.isThermistorError) &&
         uiState.activeProfile?.isSupported(CommandKeys.SET_BED_TEMP) == true
     val sensor = uiState.temperatures.bedCurrent
     val target = uiState.bedCommandedTargetC ?: uiState.temperatures.bedTarget ?: 0.0
