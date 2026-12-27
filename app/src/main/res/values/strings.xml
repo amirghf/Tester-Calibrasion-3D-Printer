@@ -116,7 +116,7 @@
 
     <!-- Log Screen -->
     <string name="log_title">لاگ ارتباط سریال</string>
-    <string name="log_search_hint">جست‌وجو در دستورات و پاسخ‌ها…</string>
+    <string name="log_search_hint">جست‌وجو…</string>
     <string name="log_manual_hint">دستور G-code (مثلاً M115 یا M503)</string>
     <string name="log_filter_all">همه</string>
     <string name="log_filter_tx">ارسالی</string>
@@ -156,4 +156,17 @@
     <string name="sensor_temps">دما (فعلی / هدف)</string>
     <string name="sensor_nozzle">نازل</string>
     <string name="sensor_bed">صفحه داغ</string>
+    <string name="lcd_need_connect">ابتدا به پرینتر متصل شوید (رفتن به اتصال)</string>
+    <string name="lcd_thermistor_error">خطای ترمیستور! گرمایش متوقف شد.</string>
+    <string name="lcd_sensor_temp">دمای سنسور</string>
+    <string name="lcd_target_temp">دمای تنظیمی</string>
+    <string name="lcd_heat_200">گرم کردن تا 200°C</string>
+    <string name="lcd_heat_60">گرم کردن تا 60°C</string>
+    <string name="lcd_heater_off">خاموش کردن هیتر</string>
+    <string name="lcd_filament_up">بالا بردن فیلامنت</string>
+    <string name="lcd_filament_down">پایین بردن فیلامنت</string>
+    <string name="lcd_cold_rule">قانون سرد نبودن نازل</string>
+    <string name="lcd_cold_on">فعال: حرکت فقط بالای %1$d درجه</string>
+    <string name="lcd_cold_off">غیرفعال: حرکت زیر %1$d درجه هم مجاز است</string>
+    <string name="lcd_filament_sensor">سنسور فیلامنت</string>
 </resources>
