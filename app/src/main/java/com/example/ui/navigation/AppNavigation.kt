@@ -99,7 +99,7 @@ import com.example.ui.screens.connection.ConnectionScreen
 import com.example.ui.screens.log.LogScreen
 import com.example.ui.screens.motion.MotionScreen
 import com.example.ui.screens.sensors.SensorsScreen
-import com.example.ui.screens.tuning.MotionTuningScreen
+import com.example.ui.screens.tuning.TuningHost
 import com.example.ui.screens.thermal.BedTestScreen
 import com.example.ui.screens.thermal.ExtruderTestScreen
 import com.example.ui.screens.upcoming.UpcomingStageScreen
@@ -407,7 +407,7 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                             }
 
                             composable(Routes.MOTION_TUNING) {
-                                MotionTuningScreen(viewModel.tools, uiState.isConnected, calibrationActive)
+                                TuningHost(viewModel.tools, viewModel.vibration, uiState.isConnected, calibrationActive)
                             }
 
                             composable(Routes.TEST_EXTRUDER) {

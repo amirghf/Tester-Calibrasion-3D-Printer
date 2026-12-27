@@ -233,4 +233,16 @@
     <string name="tune_save">ذخیره در EEPROM</string>
     <string name="tune_revert">برگشت به مقادیر ذخیره‌شده</string>
     <string name="tune_saved">ذخیره و تأیید شد ✓</string>
+    <string name="vib_manual">دستی</string>
+    <string name="vib_auto">خودکار</string>
+    <string name="vib_help">گوشی را محکم ببند: برای X روی هد، برای Y روی صفحه. کابل آزاد باشد و به جایی گیر نکند. محورها هوم و حرکت می‌کنند.</string>
+    <string name="vib_no_sensor">این گوشی شتاب‌سنج ندارد.</string>
+    <string name="vib_start">تنظیم خودکار محور %1$s</string>
+    <string name="vib_title">اندازه‌گیری لرزش</string>
+    <string name="vib_done">بهترین مقدار اعمال شد. برای ماندگاری ذخیره کن.</string>
+    <string name="vib_keep_off">ضدلرزش بهبود روشنی نداشت؛ خاموش ماند.</string>
+    <string name="vib_weak">لرزش قابل اندازه‌گیری نبود؛ مقدار قبلی برگشت. بستن گوشی را بررسی کن.</string>
+    <string name="vib_stopped">متوقف شد؛ مقدار قبلی برگشت.</string>
+    <string name="vib_stop">توقف</string>
+    <string name="vib_close">بستن</string>
 </resources>

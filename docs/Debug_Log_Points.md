@@ -254,6 +254,7 @@
 - MT_DBG_29 | 3.2 تا 6.2 | CalibrationEngine.kt، setPhase | مرحله ویزارد | axis=X,Y,Z,E,N و phase=READY,MOVED,DONE,IDLE | ترتیب READY، MOVED، DONE
 - MT_DBG_30: ToolsEngine، cmd و task. دستور یا خطا.
 - MT_DBG_31: ToolsEngine، poll. تغییر وضعیت ورودی‌ها.
+- MT_DBG_32: VibrationEngine. نتیجه هر فرکانس (axis, f, rms) یا error.
 
 
 
