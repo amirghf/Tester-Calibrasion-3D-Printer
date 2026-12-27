@@ -99,6 +99,7 @@ import com.example.ui.screens.connection.ConnectionScreen
 import com.example.ui.screens.log.LogScreen
 import com.example.ui.screens.motion.MotionScreen
 import com.example.ui.screens.sensors.SensorsScreen
+import com.example.ui.screens.tuning.MotionTuningScreen
 import com.example.ui.screens.thermal.BedTestScreen
 import com.example.ui.screens.thermal.ExtruderTestScreen
 import com.example.ui.screens.upcoming.UpcomingStageScreen
@@ -232,6 +233,11 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
             }
         )
     }
+
+    val calibrationState by viewModel.calibration.state.collectAsStateWithLifecycle()
+    val calibrationActive = calibrationState.busy ||
+        calibrationState.phase == com.example.ui.state.CalPhase.READY ||
+        calibrationState.phase == com.example.ui.state.CalPhase.MOVED
 
     val screenTitle = when (currentRoute) {
         Routes.CONNECTION -> stringResource(R.string.nav_connection)
@@ -381,7 +387,7 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                             }
 
                             composable(Routes.SENSORS) {
-                                SensorsScreen(uiState = uiState)
+                                SensorsScreen(uiState, viewModel.tools, calibrationActive)
                             }
 
                             composable(Routes.CAL_X) {
@@ -401,18 +407,7 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                             }
 
                             composable(Routes.MOTION_TUNING) {
-                                UpcomingStageScreen(
-                                    stageLabel = "مرحله بعد",
-                                    title = stringResource(R.string.title_motion_tuning),
-                                    description = "تنظیم سرعت بیشینه (M203)، شتاب (M201/M204) و Jerk/Junction Deviation (M205) همراه با تست رفت‌وبرگشت پله‌ای و امتیازدهی لرزش و صدا.",
-                                    icon = Icons.Rounded.Speed,
-                                    plannedItems = listOf(
-                                        "خواندن و ویرایش M201، M203، M204 و M205",
-                                        "تست رفت‌وبرگشت پله‌ای با امتیازدهی صدا و لرزش",
-                                        "ذخیره بهترین پروفایل و بازگشت به مقادیر قبلی"
-                                    ),
-                                    onGoToConnection = { navigateTab(Routes.CONNECTION) }
-                                )
+                                MotionTuningScreen(viewModel.tools, uiState.isConnected, calibrationActive)
                             }
 
                             composable(Routes.TEST_EXTRUDER) {

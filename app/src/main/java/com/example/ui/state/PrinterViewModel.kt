@@ -166,6 +166,10 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         commandQueue.enqueue(command, timeoutMs = timeout)
     }
 
+    val tools = ToolsEngine(viewModelScope) { command, timeout ->
+        commandQueue.enqueue(command, timeoutMs = timeout)
+    }
+
     init {
         usbController.register()
         viewModelScope.launch {
