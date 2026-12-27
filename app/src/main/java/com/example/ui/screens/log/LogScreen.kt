@@ -91,21 +91,13 @@ fun LogScreen(
 
     val timeFormatter = remember { SimpleDateFormat("HH:mm:ss.SSS", Locale.US) }
 
-    val filteredLogs by remember(uiState.logs, uiState.logSearchQuery, uiState.logFilter) {
-        derivedStateOf {
-            val q = uiState.logSearchQuery.trim().lowercase()
-            uiState.logs.filter { entry ->
-                val matchesFilter = when (uiState.logFilter) {
-                    LogFilter.ALL -> true
-                    LogFilter.TX -> entry.direction == LogDirection.TX
-                    LogFilter.RX -> entry.direction == LogDirection.RX
-                    LogFilter.ERRORS -> entry.direction == LogDirection.ERROR || entry.direction == LogDirection.WARN
-                    LogFilter.SYSTEM -> entry.direction == LogDirection.SYSTEM
-                }
-                val matchesQuery = q.isEmpty() || entry.message.lowercase().contains(q) || entry.direction.tag.lowercase().contains(q)
-                matchesFilter && matchesQuery
-            }
-        }
+    val filteredLogs = uiState.logs.filter { entry ->
+        val q = uiState.logSearchQuery.trim()
+        q.isEmpty() || entry.message.contains(q, ignoreCase = true) ||
+            entry.direction.tag.contains(q, ignoreCase = true)
+    }
+    LaunchedEffect(Unit) {
+        if (com.example.BuildConfig.DEBUG) android.util.Log.d("MT_DBG", "MT_DBG_23 screen=log")
     }
 
     val listState = rememberLazyListState()
@@ -166,7 +158,9 @@ fun LogScreen(
                     placeholder = {
                         Text(
                             text = stringResource(R.string.log_search_hint),
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                     },
                     leadingIcon = {
@@ -179,7 +173,7 @@ fun LogScreen(
                             }
                         }
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(28.dp),
                     textStyle = MaterialTheme.typography.bodySmall
                 )
                 IconButton(
@@ -192,16 +186,7 @@ fun LogScreen(
                         tint = if (uiState.logAutoScroll) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
                     )
                 }
-                IconButton(
-                    onClick = onShareLogs,
-                    enabled = uiState.logs.isNotEmpty(),
-                    modifier = Modifier.testTag("log_share_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Share,
-                        contentDescription = stringResource(R.string.cd_share)
-                    )
-                }
+
                 IconButton(
                     onClick = { showClearDialog = true },
                     enabled = uiState.logs.isNotEmpty(),
@@ -214,33 +199,16 @@ fun LogScreen(
                 }
             }
 
-            // Filter chips
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                LogFilter.entries.forEach { filter ->
-                    FilterChip(
-                        selected = uiState.logFilter == filter,
-                        onClick = { onFilterChange(filter) },
-                        label = { Text(filter.labelFa) },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("log_filter_${filter.name}")
-                    )
-                }
-            }
+
 
             // Log viewport
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
             ) {
                 if (filteredLogs.isEmpty()) {
                     Box(
