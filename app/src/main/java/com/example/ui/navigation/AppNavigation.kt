@@ -96,6 +96,7 @@ import com.example.ui.components.StatusPill
 import com.example.ui.screens.connection.ConnectionScreen
 import com.example.ui.screens.log.LogScreen
 import com.example.ui.screens.motion.MotionScreen
+import com.example.ui.screens.sensors.SensorsScreen
 import com.example.ui.screens.thermal.BedTestScreen
 import com.example.ui.screens.thermal.ExtruderTestScreen
 import com.example.ui.screens.upcoming.UpcomingStageScreen
@@ -231,7 +232,7 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
     }
 
     val screenTitle = when (currentRoute) {
-        Routes.CONNECTION -> stringResource(R.string.app_name)
+        Routes.CONNECTION -> stringResource(R.string.nav_connection)
         Routes.MOTION -> stringResource(R.string.nav_motion)
         Routes.SENSORS -> stringResource(R.string.nav_sensors)
         Routes.CAL_X -> stringResource(R.string.title_cal_x)
@@ -243,7 +244,7 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
         Routes.TEST_EXTRUDER -> stringResource(R.string.title_test_extruder)
         Routes.TEST_BED -> stringResource(R.string.title_test_bed)
         Routes.LOG -> stringResource(R.string.nav_log)
-        else -> stringResource(R.string.app_name)
+        else -> stringResource(R.string.nav_connection)
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -259,34 +260,28 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                         containerColor = MaterialTheme.colorScheme.surface
                     ),
                     title = {
-                        Column {
-                            if (currentRoute != null && currentRoute != Routes.CONNECTION) {
-                                Text(
-                                    text = screenTitle,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            val pillLabel = when {
+                        Text(
+                            text = screenTitle,
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    actions = {
+                        StatusPill(
+                            text = when {
                                 uiState.isEmergencyStopped -> "M112"
                                 uiState.isConnected -> stringResource(R.string.real_usb_badge)
                                 else -> stringResource(R.string.status_disconnected)
-                            }
-                            val pillDot = when {
+                            },
+                            dotColor = when {
                                 uiState.isEmergencyStopped -> statusColors.emergency
                                 uiState.isConnected -> statusColors.ok
                                 else -> MaterialTheme.colorScheme.outline
-                            }
-                            StatusPill(
-                                text = pillLabel,
-                                dotColor = pillDot,
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    },
-                    actions = {
+                            },
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         IconButton(
                             onClick = {
                                 val next = if (statusColors.isDark) ThemeMode.LIGHT else ThemeMode.DARK
@@ -384,18 +379,7 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                             }
 
                             composable(Routes.SENSORS) {
-                                UpcomingStageScreen(
-                                    stageLabel = "مرحله بعد",
-                                    title = "سنسورها و BLTouch",
-                                    description = "نمایش زنده وضعیت Endstopها (M119)، ترمیستورها، تست راهنمای تحریک دستی و تست کامل BLTouch (Deploy، Stow، Self-test، ریست آلارم و M48).",
-                                    icon = Icons.Rounded.Sensors,
-                                    plannedItems = listOf(
-                                        "چراغ وضعیت زنده همه Endstopها (M119)",
-                                        "تست راهنمای تحریک دستی و تأیید سنسور",
-                                        "کنترل کامل BLTouch و تست تکرارپذیری M48"
-                                    ),
-                                    onGoToConnection = { navigateTab(Routes.CONNECTION) }
-                                )
+                                SensorsScreen(uiState = uiState)
                             }
 
                             composable(Routes.CAL_X) {
