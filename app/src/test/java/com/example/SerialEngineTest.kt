@@ -19,7 +19,7 @@ import org.junit.Test
 private class FakeTransport(
     private val responder: suspend (String, MutableSharedFlow<String>) -> Unit
 ) : SerialTransport {
-    override val kind: TransportKind = TransportKind.SIMULATOR
+    override val kind: TransportKind = TransportKind.USB
     override val deviceLabel: String = "Fake"
     override val driverName: String = "Fake"
     override val baudRate: Int = 115200

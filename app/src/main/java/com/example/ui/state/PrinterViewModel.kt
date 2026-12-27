@@ -21,7 +21,6 @@ import com.example.core.model.TransportKind
 import com.example.core.model.UsbDeviceDescriptorInfo
 import com.example.core.serial.SerialCommandQueue
 import com.example.core.serial.SerialTransport
-import com.example.core.serial.SimulatedPrinterTransport
 import com.example.core.serial.UsbHostController
 import com.example.core.share.FileExporter
 import com.example.ui.theme.ThemeMode
@@ -56,7 +55,6 @@ data class PrinterUiState(
     val logFilter: LogFilter = LogFilter.ALL,
     val logAutoScroll: Boolean = true,
     val isFirmwareCommandRunning: Boolean = false,
-    val simulatorMismatchTestArmed: Boolean = false,
     val posX: Double = 0.0,
     val posY: Double = 0.0,
     val posZ: Double = 10.0,
@@ -80,13 +78,6 @@ data class PrinterUiState(
 
     val isConnected: Boolean
         get() = connectionState is ConnectionState.Connected
-
-    val isSimulatorActive: Boolean
-        get() = when (val s = connectionState) {
-            is ConnectionState.Connected -> s.transport == TransportKind.SIMULATOR
-            is ConnectionState.EmergencyStopped -> s.transport == TransportKind.SIMULATOR
-            else -> false
-        }
 
     val isEmergencyStopped: Boolean
         get() = connectionState is ConnectionState.EmergencyStopped
@@ -338,42 +329,6 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun startSimulator() {
-        val baud = _uiState.value.selectedBaudRate
-        viewModelScope.launch {
-            closeTransportInternal()
-            val sim = SimulatedPrinterTransport(scope = viewModelScope, baudRate = baud)
-            activeTransport = sim
-            activeUsbDeviceName = null
-            commandQueue.attach(sim)
-            _uiState.update {
-                it.copy(
-                    connectionState = ConnectionState.Connected(
-                        deviceName = sim.deviceLabel,
-                        transport = TransportKind.SIMULATOR,
-                        baudRate = baud,
-                        chipDriverName = sim.driverName
-                    ),
-                    firmwareInfo = null,
-                    eepromSettings = null,
-                    eepromVerificationBanner = null,
-                    lastEepromDiffs = emptyList(),
-                    simulatorMismatchTestArmed = false,
-                    posX = 0.0,
-                    posY = 0.0,
-                    posZ = 10.0,
-                    homedX = false,
-                    homedY = false,
-                    homedZ = false,
-                    pendingZWarningTarget = null,
-                    pendingZWarningStep = null
-                )
-            }
-            appendLog(LogDirection.SYSTEM, "حالت شبیه‌ساز فعال شد: MW-X1 Virtual Controller (STM32F407 / Cartesian)")
-            emitSnackbar("شبیه‌ساز MW-X1 فعال شد")
-        }
-    }
-
     fun disconnect(reason: String = "قطع اتصال توسط کاربر") {
         viewModelScope.launch {
             closeTransportInternal()
@@ -382,7 +337,6 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
                     connectionState = ConnectionState.Disconnected,
                     eepromVerificationBanner = null,
                     lastEepromDiffs = emptyList(),
-                    simulatorMismatchTestArmed = false,
                     homedX = false,
                     homedY = false,
                     homedZ = false,
@@ -430,23 +384,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun resetAfterEmergencyStop() {
-        val wasSim = _uiState.value.isSimulatorActive
-        if (wasSim) {
-            startSimulator()
-        } else {
-            disconnect("وضعیت توقف اضطراری پاک شد؛ برای ادامه مجدداً متصل شوید.")
-        }
-    }
-
-    fun toggleSimulatorMismatchTest() {
-        val sim = activeTransport as? SimulatedPrinterTransport ?: return
-        val next = !_uiState.value.simulatorMismatchTestArmed
-        sim.simulateEepromMismatchOnNextSave = next
-        _uiState.update { it.copy(simulatorMismatchTestArmed = next) }
-        appendLog(
-            LogDirection.SYSTEM,
-            if (next) "تست مغایرت EEPROM در ذخیره بعدی شبیه‌ساز فعال شد" else "تست مغایرت EEPROM غیرفعال شد"
-        )
+        disconnect("وضعیت توقف اضطراری پاک شد؛ برای ادامه مجدداً متصل شوید.")
     }
 
     fun readFirmwareInfo() = runProfileCommand(CommandKeys.FIRMWARE_INFO) { cmd ->
@@ -555,7 +493,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         val trimmed = rawCommand.trim()
         if (trimmed.isEmpty()) return
         if (!_uiState.value.isConnected) {
-            emitSnackbar("ابتدا به پرینتر یا شبیه‌ساز متصل شوید")
+            emitSnackbar("ابتدا به پرینتر متصل شوید")
             return
         }
         invalidateHomeIfMoving(trimmed)
@@ -644,7 +582,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
 
     private fun runProfileCommand(commandKey: String, block: suspend (String) -> Unit) {
         if (!_uiState.value.isConnected) {
-            emitSnackbar("ابتدا به پرینتر یا شبیه‌ساز متصل شوید")
+            emitSnackbar("ابتدا به پرینتر متصل شوید")
             return
         }
         val profile = _uiState.value.activeProfile
@@ -699,7 +637,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         if (motionBlocked()) return
         val state = _uiState.value
         if (!state.isConnected) {
-            emitSnackbar("ابتدا به پرینتر یا شبیه‌ساز متصل شوید")
+            emitSnackbar("ابتدا به پرینتر متصل شوید")
             return
         }
         val profile = state.activeProfile

@@ -23,6 +23,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -442,7 +446,15 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                             }
 
                             composable(Routes.TEST_EXTRUDER) {
+                                val toolsState by viewModel.tools.state.collectAsStateWithLifecycle()
+                                LaunchedEffect(uiState.isConnected, calibrationActive) {
+                                    while (uiState.isConnected && !calibrationActive) {
+                                        viewModel.tools.poll()
+                                        kotlinx.coroutines.delay(3000L)
+                                    }
+                                }
                                 ExtruderTestScreen(
+                                    filamentTriggered = toolsState.inputs["filament"],
                                     uiState = uiState,
                                     onRefreshTemp = viewModel::refreshTemperatures,
                                     onSetHotendTarget = viewModel::setHotendTarget,
@@ -485,85 +497,45 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
 
 @Composable
 private fun AboutMeDialog(onDismiss: () -> Unit) {
+    LaunchedEffect(Unit) {
+        if (com.example.BuildConfig.DEBUG) android.util.Log.d("MT_DBG", "MT_DBG_35 about")
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = {
-            Image(
-                painter = painterResource(id = R.drawable.ic_launcher_art_1798385190790),
-                contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(RoundedCornerShape(14.dp))
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(R.string.about_title),
-                style = MaterialTheme.typography.titleLarge
-            )
-        },
+        title = { Text(stringResource(R.string.about_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = stringResource(R.string.about_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.mw_logo),
+                    contentDescription = stringResource(R.string.about_company_value),
+                    modifier = Modifier.size(180.dp).clip(RoundedCornerShape(16.dp))
                 )
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = stringResource(R.string.about_version_label),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            LtrText(
-                                text = "1.0.0",
-                                style = MonoTextStyles.codeSmall.copy(fontWeight = FontWeight.Bold)
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = stringResource(R.string.about_hw_label),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            LtrText(
-                                text = "MW-X1 / STM32F407",
-                                style = MonoTextStyles.codeSmall.copy(fontWeight = FontWeight.Bold)
-                            )
-                        }
-                    }
-                }
-                Text(
-                    text = stringResource(R.string.about_developer_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Text(stringResource(R.string.about_desc), textAlign = TextAlign.Center)
+                HorizontalDivider()
+                AboutRow(R.string.about_app_version, com.example.BuildConfig.VERSION_NAME)
+                AboutRow(R.string.about_date, stringResource(R.string.about_date_value))
+                AboutRow(R.string.about_author, stringResource(R.string.about_author_value))
+                AboutRow(R.string.about_company, stringResource(R.string.about_company_value))
             }
         },
         confirmButton = {
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier.testTag("about_dialog_close_button")
-            ) {
+            Button(onClick = onDismiss, modifier = Modifier.testTag("about_dialog_close_button")) {
                 Text(stringResource(R.string.close))
             }
         }
     )
+}
+
+@Composable
+private fun AboutRow(label: Int, value: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(stringResource(label), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, fontWeight = FontWeight.Bold)
+    }
 }
 
 @Composable

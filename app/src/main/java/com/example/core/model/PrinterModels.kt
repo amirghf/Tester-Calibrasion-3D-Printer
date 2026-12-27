@@ -2,8 +2,7 @@ package com.example.core.model
 
 enum class TransportKind(val labelFa: String) {
     NONE("نامشخص"),
-    USB("USB OTG"),
-    SIMULATOR("شبیه‌ساز داخلی")
+    USB("USB OTG")
 }
 
 sealed class ConnectionState {

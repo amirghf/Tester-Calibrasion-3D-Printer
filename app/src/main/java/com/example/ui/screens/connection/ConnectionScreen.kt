@@ -101,6 +101,10 @@ fun ConnectionScreen(
                             }
                         )
                     } else {
+                        com.example.ui.components.AppNotice(
+                            com.example.ui.components.MessageLevel.WARNING,
+                            stringResource(R.string.conn_wifi_unsupported)
+                        )
                         OutlinedTextField(
                             value = ip,
                             onValueChange = { ip = it.trim(); dbg("09", "ip=$ip") },

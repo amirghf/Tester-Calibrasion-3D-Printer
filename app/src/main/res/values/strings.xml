@@ -260,4 +260,13 @@
     <string name="msg_cold_on">محافظت اکسترود سرد خاموش است.</string>
     <string name="msg_hotend_on">هیتر نازل روشن است.</string>
     <string name="msg_bed_on">هیتر صفحه داغ روشن است.</string>
+    <string name="conn_wifi_unsupported">وای‌فای هنوز در فرمویر پشتیبانی نمی‌شود. از کابل استفاده کنید.</string>
+    <string name="about_desc">نرم‌افزار تست و کالیبراسیون پرینتر سه‌بعدی: حرکت محورها، سنسورها، کالیبراسیون، تنظیم لرزش و تست گرمایش.</string>
+    <string name="about_app_version">ورژن نرم‌افزار</string>
+    <string name="about_date">تاریخ ساخت</string>
+    <string name="about_date_value">۱۴۰۵/۱۰/۰۷</string>
+    <string name="about_author">سازنده</string>
+    <string name="about_author_value">امیر قارزی</string>
+    <string name="about_company">شرکت سازنده</string>
+    <string name="about_company_value">Maker Works</string>
 </resources>

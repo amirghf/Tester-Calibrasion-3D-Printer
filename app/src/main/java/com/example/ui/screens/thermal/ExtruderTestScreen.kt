@@ -31,6 +31,7 @@ fun ExtruderTestScreen(
     onSelectExtrudeStep: (Double) -> Unit,
     onMoveFilament: (direction: Int) -> Unit,
     onOpenConnection: () -> Unit,
+    filamentTriggered: Boolean? = null,
     modifier: Modifier = Modifier
 ) {
     val status = LocalStatusColors.current
@@ -140,7 +141,16 @@ fun ExtruderTestScreen(
             }
         }
         LcdPanel {
-            LcdValue(stringResource(R.string.lcd_filament_sensor), "—", LcdColors.idle, Modifier.fillMaxWidth())
+            LcdValue(
+                stringResource(R.string.lcd_filament_sensor),
+                when (filamentTriggered) {
+                    true -> "TRIGGERED"
+                    false -> "open"
+                    null -> "—"
+                },
+                if (filamentTriggered == null) LcdColors.idle else LcdColors.value,
+                Modifier.fillMaxWidth()
+            )
         }
     }
 }
