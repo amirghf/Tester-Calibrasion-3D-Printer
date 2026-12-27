@@ -90,7 +90,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
-import com.example.ui.components.EmergencyStopButton
 import com.example.ui.components.GlobalStatusBanners
 import com.example.ui.components.LtrText
 import com.example.ui.components.StatusPill
@@ -261,12 +260,14 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                     ),
                     title = {
                         Column {
-                            Text(
-                                text = screenTitle,
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            if (currentRoute != null && currentRoute != Routes.CONNECTION) {
+                                Text(
+                                    text = screenTitle,
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                             val pillLabel = when {
                                 uiState.isEmergencyStopped -> "M112"
                                 uiState.isConnected -> stringResource(R.string.real_usb_badge)
@@ -307,11 +308,7 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                                 contentDescription = stringResource(R.string.cd_about)
                             )
                         }
-                        Spacer(Modifier.width(4.dp))
-                        EmergencyStopButton(
-                            onClick = { viewModel.triggerEmergencyStop() },
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
+
                     }
                 )
             },
