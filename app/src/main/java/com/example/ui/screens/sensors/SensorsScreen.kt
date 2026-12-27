@@ -56,6 +56,13 @@ fun SensorsScreen(uiState: PrinterUiState, modifier: Modifier = Modifier) {
                 }
             }
 
+            Panel(stringResource(R.string.lcd_filament_sensor)) {
+                Lcd(
+                    stringResource(R.string.lcd_filament_sensor), "—",
+                    Modifier.fillMaxWidth(), showDot = true
+                )
+            }
+
             Panel(stringResource(R.string.sensor_bltouch)) {
                 Lcd(
                     stringResource(R.string.sensor_bltouch_output), "—",
