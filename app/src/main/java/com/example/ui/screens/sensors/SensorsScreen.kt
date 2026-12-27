@@ -24,11 +24,10 @@ import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
 import com.example.core.model.GcodeLineParser
+import com.example.ui.components.LcdColors
 import com.example.ui.components.LtrText
 import com.example.ui.state.PrinterUiState
 import com.example.ui.theme.MonoTextStyles
-
-private val LcdCyan = Color(0xFF4DE8F4)
 
 private fun dbg(number: String, message: String) {
     if (BuildConfig.DEBUG) Log.d("MT_DBG", "MT_DBG_$number $message")
@@ -124,18 +123,18 @@ private fun Lcd(label: String, value: String, modifier: Modifier, showDot: Boole
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(Color.Black)
+            .background(LcdColors.background)
             .padding(vertical = 10.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (showDot) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(Color.Gray))
+                Box(Modifier.size(8.dp).clip(CircleShape).background(LcdColors.idle))
                 Spacer(Modifier.width(6.dp))
             }
-            Text(label, style = MaterialTheme.typography.labelMedium, color = Color.LightGray)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = LcdColors.label)
         }
-        LtrText(text = value, style = MonoTextStyles.numericTelemetry, color = LcdCyan)
+        LtrText(text = value, style = MonoTextStyles.numericTelemetry, color = LcdColors.value)
     }
 }
 

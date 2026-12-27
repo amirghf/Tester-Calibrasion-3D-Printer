@@ -55,12 +55,12 @@ fun BedTestScreen(
                 LcdValue(
                     stringResource(R.string.lcd_sensor_temp),
                     if (sensor == null) "—" else GcodeLineParser.formatNum(sensor) + "°C",
-                    Color(0xFF4DE8F4), Modifier.weight(1f)
+                    LcdColors.value, Modifier.weight(1f)
                 )
                 LcdValue(
                     stringResource(R.string.lcd_target_temp),
                     GcodeLineParser.formatNum(target) + "°C",
-                    Color(0xFFFFB74D), Modifier.weight(1f)
+                    LcdColors.target, Modifier.weight(1f)
                 )
             }
             LcdHeaterButton(

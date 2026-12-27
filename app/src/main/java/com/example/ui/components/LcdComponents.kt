@@ -60,11 +60,11 @@ fun LcdValue(label: String, value: String, color: Color, modifier: Modifier) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.Black)
+            .background(LcdColors.background)
             .padding(vertical = 14.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = Color.LightGray)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = LcdColors.label)
         LtrText(text = value, style = MonoTextStyles.numericTelemetry, color = color)
     }
 }

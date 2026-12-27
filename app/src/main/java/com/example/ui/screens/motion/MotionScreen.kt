@@ -28,6 +28,7 @@ import com.example.BuildConfig
 import com.example.R
 import com.example.core.model.CommandKeys
 import com.example.core.model.GcodeLineParser
+import com.example.ui.components.LcdColors
 import com.example.ui.components.LtrText
 import com.example.ui.state.PrinterUiState
 import com.example.ui.theme.LocalStatusColors
@@ -271,7 +272,7 @@ private fun Readout(axis: String, value: Double, homed: Boolean, modifier: Modif
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(Color.Black)
+            .background(LcdColors.background)
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -283,12 +284,12 @@ private fun Readout(axis: String, value: Double, homed: Boolean, modifier: Modif
                     .background(if (homed) statusColors.ok else statusColors.warning)
             )
             Spacer(Modifier.width(4.dp))
-            LtrText(text = axis, style = MonoTextStyles.codeSmall, color = Color.LightGray)
+            LtrText(text = axis, style = MonoTextStyles.codeSmall, color = LcdColors.label)
         }
         LtrText(
             text = GcodeLineParser.formatNum(value),
             style = MonoTextStyles.numericTelemetry,
-            color = Color(0xFF4DE8F4)
+            color = LcdColors.value
         )
     }
 }
