@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">میکرتیون</string>
+    <string name="app_name">Tester-Calibrasion-3D-Printer</string>
 
     <!-- Navigation (12 tabs) -->
     <string name="nav_connection">اتصال</string>
@@ -18,7 +18,7 @@
 
     <!-- About Dialog -->
     <string name="about_title">درباره من</string>
-    <string name="about_body">میکرتیون یک ابزار تخصصی و بومی اندروید برای تست، پایش و کالیبراسیون پرینترهای سه‌بعدی (بهینه‌شده برای برد MW-X1 با میکروکنترلر STM32F407 و سینماتیک Cartesian) است.</string>
+    <string name="about_body">Tester-Calibrasion-3D-Printer یک ابزار تخصصی و بومی اندروید برای تست، پایش و کالیبراسیون پرینترهای سه‌بعدی (بهینه‌شده برای برد MW-X1 با میکروکنترلر STM32F407 و سینماتیک Cartesian) است.</string>
     <string name="about_version_label">نسخه برنامه</string>
     <string name="about_hw_label">پروفایل دستگاه مرجع</string>
     <string name="about_hw_value">MW-X1 · STM32F407 · Cartesian · BLTouch</string>
@@ -69,12 +69,10 @@
     <string name="backup">پشتیبان‌گیری</string>
 
     <!-- Connection Screen -->
-    <string name="conn_title">اتصال</string>
     <string name="conn_mode_cable">کابل</string>
     <string name="conn_mode_wifi">وای‌فای</string>
     <string name="firmware_label">نام فرمورک</string>
     <string name="btn_connecting">در حال اتصال…</string>
-    <string name="conn_wifi_pending">تنظیمات وای‌فای بعداً اضافه می‌شود.</string>
     <string name="connection_title">اتصال و فرمور</string>
     <string name="connection_mode_usb">USB OTG (سریال)</string>
     <string name="baud_rate_label">نرخ باود (Baud Rate)</string>
@@ -136,4 +134,9 @@
     <string name="stage_2_desc">صفحه‌های حرکت دستی، هومینگ، نمایش زنده Endstopها و تست کامل BLTouch پس از تأیید شما در مرحله دوم پیاده‌سازی می‌شوند.</string>
     <string name="stage_3_desc">ویزاردهای کالیبراسیون X/Y/Z، افست نازل مرحله‌به‌مرحله با روش کاغذ و تست موتور محور Z در مرحله سوم پیاده‌سازی می‌شوند.</string>
     <string name="stage_4_desc">تنظیمات M201/M203/M204/M205، تست لرزش پله‌ای، نمودار زنده دمای هات‌اند و صفحه داغ و PID Autotune در مرحله چهارم پیاده‌سازی می‌شوند.</string>
+    <string name="conn_baud">سرعت اتصال</string>
+    <string name="conn_ip_label">آدرس IP دستگاه</string>
+    <string name="conn_port_label">پورت</string>
+    <string name="conn_scan">جست‌وجوی دستگاه</string>
+    <string name="conn_auto_wifi">اتصال خودکار با وای‌فای</string>
 </resources>

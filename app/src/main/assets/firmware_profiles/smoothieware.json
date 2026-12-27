@@ -1,6 +1,6 @@
 {
   "id": "smoothieware",
-  "displayName": "Smoothieware (استاندارد)",
+  "displayName": "Smoothieware",
   "description": "پروفایل استاندارد Smoothieware با پشتیبانی از دستورات اصلی حرکت، هومینگ، سنسورها و دما.",
   "sourceAttached": true,
   "commands": {

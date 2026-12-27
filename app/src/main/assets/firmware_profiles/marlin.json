@@ -1,6 +1,6 @@
 {
   "id": "marlin",
-  "displayName": "Marlin 2.x (استاندارد)",
+  "displayName": "Marlin 2.x",
   "description": "پروفایل استاندارد سازگار با G-code فرمور Marlin 2.x؛ مناسب برای تست کامل صف ارسال، شبیه‌ساز داخلی و بردهای سازگار با Marlin.",
   "sourceAttached": true,
   "commands": {

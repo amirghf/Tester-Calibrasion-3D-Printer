@@ -19,7 +19,7 @@
 ### 2. MT_DBG_02
 - **شماره لاگ:** 02
 - **زیربند:** 1.1 - ظاهر صفحه اتصال
-- **فایل و تابع:** `app/src/main/java/com/example/ui/screens/connection/ConnectionScreen.kt` در تابع `ConnectionScreen` (رویداد کلیک روی FilterChipهای مد اتصال)
+- **فایل و تابع:** `app/src/main/java/com/example/ui/screens/connection/ConnectionScreen.kt` در تابع `ConnectionScreen` (رویداد کلیک روی ModeTabهای مد اتصال)
 - **توضیح فارسی:** ثبت تغییر مد انتخاب‌شده توسط کاربر بین ارتباط کابل USB و وای‌فای.
 - **مقدارهای ممکن و معنی:**
   - `mode=cable` (انتخاب مد کابل USB OTG)
@@ -41,7 +41,7 @@
 ### 4. MT_DBG_04
 - **شماره لاگ:** 04
 - **زیربند:** 1.1 - ظاهر صفحه اتصال
-- **فایل و تابع:** `app/src/main/java/com/example/ui/screens/connection/ConnectionScreen.kt` در تابع `DropdownField` (رویداد کلیک روی دکمه OutlinedButton)
+- **فایل و تابع:** `app/src/main/java/com/example/ui/screens/connection/ConnectionScreen.kt` در تابع `SelectField` (رویداد کلیک روی دکمه Surface)
 - **توضیح فارسی:** ثبت باز شدن منوی کشویی (DropdownMenu) سرعت ارتباط یا انتخاب فرمورک.
 - **مقدارهای ممکن و معنی:**
   - `menu=baud_dropdown` (باز شدن منوی افتادنی نرخ باود)
@@ -55,7 +55,7 @@
 - **زیربند:** 1.1 - ظاهر صفحه اتصال
 - **فایل و تابع:** `app/src/main/java/com/example/ui/screens/connection/ConnectionScreen.kt` در گزینه‌های Dropdownمنوی نام فرمورک
 - **توضیح فارسی:** ثبت انتخاب پروفایل فرمورک فعال توسط کاربر.
-- **مقدارهای ممکن و معنی:** `firmware=makercore`، `firmware=marlin`، `firmware=makerwork` و غیره (شناسه profile.id)
+- **مقدارهای ممکن و معنی:** `firmware=makercore`، `firmware=marlin`، `firmware=reprap` و غیره (شناسه profile.id)
 - **نتیجه درست:** با انتخاب هر فرمورک از منو، شناسه آن (مثلاً `MT_DBG_05 firmware=makercore`) ثبت و منو بسته شود.
 
 ---
@@ -89,3 +89,17 @@
 - **توضیح فارسی:** ثبت کلیک کاربر روی دکمه «قطع اتصال» جهت بستن درگاه سریال.
 - **مقدارهای ممکن و معنی:** `disconnect`
 - **نتیجه درست:** با زدن دکمه «قطع اتصال»، لاگ `MT_DBG_08 disconnect` ثبت شده و اتصال سریال قطع شود.
+
+### 9. MT_DBG_09
+- زیربند: 1.1
+- فایل و تابع: ConnectionScreen.kt، تابع ConnectionScreen
+- توضیح: تایپ آدرس IP یا پورت در بخش وای‌فای
+- مقدارها: ip=متن واردشده، port=عدد حداکثر 5 رقمی
+- نتیجه درست: با هر تغییر متن، یک خط لاگ ثبت شود
+
+### 10. MT_DBG_10
+- زیربند: 1.1
+- فایل و تابع: ConnectionScreen.kt، تابع ConnectionScreen
+- توضیح: سوئیچ اتصال خودکار وای‌فای (فعلاً فقط ظاهر)
+- مقدارها: wifiAuto=true روشن، wifiAuto=false خاموش
+- نتیجه درست: با هر لمس، مقدار برعکس شود

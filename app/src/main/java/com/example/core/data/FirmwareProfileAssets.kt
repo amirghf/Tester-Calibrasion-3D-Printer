@@ -28,9 +28,8 @@ class FirmwareProfileRepository(private val context: Context) {
             }
             .sortedBy { profile ->
                 when (profile.id) {
-                    "makerwork" -> 0
+                    "makercore" -> 0
                     "marlin" -> 1
-                    "makercore" -> 2
                     "reprap" -> 3
                     "smoothieware" -> 4
                     "klipper" -> 5

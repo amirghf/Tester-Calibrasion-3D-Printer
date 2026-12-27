@@ -23,7 +23,7 @@ data class MachineConfig(
     val minExtrudeTempC: Int = 170,
     val defaultBaudRate: Int = 115200,
     val autoConnectUsb: Boolean = true,
-    val activeFirmwareProfileId: String = "makerwork",
+    val activeFirmwareProfileId: String = "makercore",
     val themeModeName: String = ThemeMode.DARK.name
 ) {
     val themeMode: ThemeMode

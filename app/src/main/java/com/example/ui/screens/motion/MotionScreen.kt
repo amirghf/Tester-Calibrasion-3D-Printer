@@ -182,7 +182,7 @@ fun MotionScreen(
                         ) {
                             Icon(Icons.Rounded.Warning, contentDescription = null, tint = statusColors.warning)
                             Text(
-                                text = "پروفایل فعال (${activeProfile?.displayName ?: "-"}) دستورات حرکت را تأیید نکرده است. برای حرکت در صفحه اتصال، MakerWork یا Marlin را انتخاب کنید.",
+                                text = "پروفایل فعال (${activeProfile?.displayName ?: "-"}) دستورات حرکت را تأیید نکرده است. برای حرکت در صفحه اتصال، Maker Core firmware یا Marlin را انتخاب کنید.",
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }

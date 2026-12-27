@@ -180,7 +180,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
             }
         }
         refreshUsbDevices()
-        appendLog(LogDirection.SYSTEM, "اپلیکیشن میکرتیون آماده است (پروفایل سخت‌افزار: MW-X1 / STM32F407)")
+        appendLog(LogDirection.SYSTEM, "اپلیکیشن Tester-Calibrasion-3D-Printer آماده است (پروفایل سخت‌افزار: MW-X1 / STM32F407)")
     }
 
     override fun onCleared() {

@@ -1,6 +1,6 @@
 {
   "id": "reprap",
-  "displayName": "RepRapFirmware (استاندارد)",
+  "displayName": "RepRapFirmware",
   "description": "پروفایل استاندارد RepRapFirmware (Duet / بردهای ۳۲ بیتی) مبتنی بر دستورات G-code کلاسیک.",
   "sourceAttached": true,
   "commands": {

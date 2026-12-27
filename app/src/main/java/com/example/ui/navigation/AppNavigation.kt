@@ -263,8 +263,8 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                         Column {
                             Text(
                                 text = screenTitle,
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                maxLines = 1,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                             val pillLabel = when {

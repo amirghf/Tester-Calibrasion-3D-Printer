@@ -1,6 +1,6 @@
 {
   "id": "klipper",
-  "displayName": "Klipper (حالت G-code)",
+  "displayName": "Klipper",
   "description": "پروفایل سازگاری دستورات پایه‌ای Klipper؛ برخی تنظیمات پیشرفته نیازمند ماکرو یا ویرایش printer.cfg هستند.",
   "sourceAttached": true,
   "commands": {

@@ -1,53 +1,38 @@
 package com.example.ui.screens.connection
 
 import android.util.Log
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.Usb
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
 import com.example.core.model.ConnectionState
 import com.example.core.model.MachineConfig
 import com.example.ui.components.LtrText
-import com.example.ui.components.SectionCard
 import com.example.ui.state.PrinterUiState
 
 private fun dbg(number: String, message: String) {
     if (BuildConfig.DEBUG) Log.d("MT_DBG", "MT_DBG_$number $message")
 }
+
+private data class Option(val label: String, val selected: Boolean, val onClick: () -> Unit)
 
 @Composable
 fun ConnectionScreen(
@@ -62,270 +47,243 @@ fun ConnectionScreen(
     modifier: Modifier = Modifier
 ) {
     var mode by rememberSaveable { mutableStateOf("cable") }
-    val connecting = uiState.connectionState is ConnectionState.Connecting ||
-        uiState.connectionState is ConnectionState.RequestingPermission
+    var ip by rememberSaveable { mutableStateOf("") }
+    var port by rememberSaveable { mutableStateOf("") }
+    var wifiAuto by rememberSaveable { mutableStateOf(false) }
+    val state = uiState.connectionState
+    val connecting = state is ConnectionState.Connecting ||
+        state is ConnectionState.RequestingPermission
 
     LaunchedEffect(Unit) {
         dbg("01", "screen=connection")
         onRefreshUsb()
     }
 
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter
-    ) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
+                .widthIn(max = 640.dp)
                 .fillMaxWidth()
-                .widthIn(max = 760.dp)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SectionCard(
-                title = stringResource(R.string.conn_title),
-                icon = Icons.Rounded.Usb
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FilterChip(
-                            selected = mode == "cable",
-                            onClick = {
-                                mode = "cable"
-                                dbg("02", "mode=$mode")
-                            },
-                            label = { Text(stringResource(R.string.conn_mode_cable)) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("mode_chip_cable")
-                        )
-                        FilterChip(
-                            selected = mode == "wifi",
-                            onClick = {
-                                mode = "wifi"
-                                dbg("02", "mode=$mode")
-                            },
-                            label = { Text(stringResource(R.string.conn_mode_wifi)) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("mode_chip_wifi")
-                        )
-                    }
+                Row(Modifier.fillMaxWidth().padding(4.dp)) {
+                    ModeTab(stringResource(R.string.conn_mode_cable), Icons.Rounded.Usb,
+                        mode == "cable", Modifier.weight(1f)) { mode = "cable"; dbg("02", "mode=cable") }
+                    ModeTab(stringResource(R.string.conn_mode_wifi), Icons.Rounded.Wifi,
+                        mode == "wifi", Modifier.weight(1f)) { mode = "wifi"; dbg("02", "mode=wifi") }
+                }
+            }
 
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (mode == "cable") {
-                        val baudOptions = MachineConfig.SUPPORTED_BAUD_RATES.map { baud ->
-                            Pair(baud.toString()) {
-                                onSelectBaudRate(baud)
-                                dbg("03", "baud=$baud")
-                            }
-                        }
-                        DropdownField(
-                            label = stringResource(R.string.baud_rate_label),
+                        SelectField(
+                            label = stringResource(R.string.conn_baud),
                             value = uiState.selectedBaudRate.toString(),
+                            icon = Icons.Rounded.Speed,
                             enabled = !uiState.isConnected && !connecting,
-                            testTag = "baud_dropdown",
-                            options = baudOptions
+                            tag = "baud_dropdown",
+                            options = MachineConfig.SUPPORTED_BAUD_RATES.map { baud ->
+                                Option(baud.toString(), baud == uiState.selectedBaudRate) {
+                                    onSelectBaudRate(baud); dbg("03", "baud=$baud")
+                                }
+                            }
                         )
-
-                        val activeProfile = uiState.firmwareProfiles.find {
-                            it.id == uiState.machineConfig.activeFirmwareProfileId
-                        }
-                        val activeDisplayName = activeProfile?.displayName ?: "-"
-                        val firmwareOptions = uiState.firmwareProfiles.map { profile ->
-                            Pair(profile.displayName) {
-                                onSelectProfile(profile.id)
-                                dbg("05", "firmware=${profile.id}")
-                            }
-                        }
-                        DropdownField(
-                            label = stringResource(R.string.firmware_label),
-                            value = activeDisplayName,
-                            enabled = !connecting,
-                            testTag = "firmware_dropdown",
-                            options = firmwareOptions
+                    } else {
+                        OutlinedTextField(
+                            value = ip,
+                            onValueChange = { ip = it.trim(); dbg("09", "ip=$ip") },
+                            label = { Text(stringResource(R.string.conn_ip_label)) },
+                            leadingIcon = { Icon(Icons.Rounded.Lan, null) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.fillMaxWidth().testTag("wifi_ip")
                         )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = stringResource(R.string.auto_connect_label),
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Switch(
-                                checked = uiState.machineConfig.autoConnectUsb,
-                                onCheckedChange = { value ->
-                                    onToggleAutoConnect(value)
-                                    dbg("06", "auto=$value")
-                                },
-                                modifier = Modifier.testTag("auto_connect_switch")
-                            )
-                        }
-
-                        if (uiState.isConnected) {
-                            Button(
-                                onClick = {
-                                    dbg("08", "disconnect")
-                                    onDisconnect()
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 52.dp)
-                                    .testTag("connect_usb_button"),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.btn_disconnect),
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-                        } else if (connecting) {
-                            Button(
-                                onClick = {},
-                                enabled = false,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 52.dp)
-                                    .testTag("connect_usb_button"),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.btn_connecting),
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-                        } else {
-                            Button(
-                                onClick = {
-                                    dbg("07", "connect")
-                                    onRefreshUsb()
-                                    onConnectUsb()
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 52.dp)
-                                    .testTag("connect_usb_button"),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.btn_connect),
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-                        }
-
-                        val connState = uiState.connectionState
-                        if (connState is ConnectionState.Error) {
-                            Text(
-                                text = connState.messageFa,
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                    }
-
-                    if (mode == "wifi") {
-                        Text(
-                            text = stringResource(R.string.conn_wifi_pending),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        OutlinedTextField(
+                            value = port,
+                            onValueChange = { new ->
+                                port = new.filter { it.isDigit() }.take(5); dbg("09", "port=$port")
+                            },
+                            label = { Text(stringResource(R.string.conn_port_label)) },
+                            leadingIcon = { Icon(Icons.Rounded.Tag, null) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth().testTag("wifi_port")
                         )
-                        Button(
+                        OutlinedButton(
                             onClick = {},
                             enabled = false,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 52.dp)
-                                .testTag("connect_wifi_button"),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
-                            Text(
-                                text = stringResource(R.string.btn_connect),
-                                style = MaterialTheme.typography.titleMedium
-                            )
+                            Icon(Icons.Rounded.Search, null, Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.conn_scan))
                         }
                     }
+
+                    SelectField(
+                        label = stringResource(R.string.firmware_label),
+                        value = uiState.activeProfile?.displayName ?: "-",
+                        icon = Icons.Rounded.DeveloperBoard,
+                        enabled = !connecting,
+                        tag = "firmware_dropdown",
+                        options = uiState.firmwareProfiles.map { profile ->
+                            Option(profile.displayName, profile.id == uiState.activeProfile?.id) {
+                                onSelectProfile(profile.id); dbg("05", "firmware=${profile.id}")
+                            }
+                        }
+                    )
+
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(
+                                if (mode == "cable") R.string.auto_connect_label else R.string.conn_auto_wifi
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = if (mode == "cable") uiState.machineConfig.autoConnectUsb else wifiAuto,
+                            onCheckedChange = {
+                                if (mode == "cable") {
+                                    onToggleAutoConnect(it); dbg("06", "auto=$it")
+                                } else {
+                                    wifiAuto = it; dbg("10", "wifiAuto=$it")
+                                }
+                            },
+                            modifier = Modifier.testTag("auto_connect_switch")
+                        )
+                    }
                 }
+            }
+
+            val cableConnected = mode == "cable" && uiState.isConnected
+            Button(
+                onClick = {
+                    if (uiState.isConnected) {
+                        dbg("08", "disconnect"); onDisconnect()
+                    } else {
+                        dbg("07", "connect"); onRefreshUsb(); onConnectUsb()
+                    }
+                },
+                enabled = mode == "cable" && !connecting,
+                shape = RoundedCornerShape(18.dp),
+                colors = if (cableConnected) ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError
+                ) else ButtonDefaults.buttonColors(),
+                modifier = Modifier.fillMaxWidth().height(56.dp).testTag("connect_usb_button")
+            ) {
+                if (connecting) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(if (cableConnected) Icons.Rounded.LinkOff else Icons.Rounded.Link, null)
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(
+                        when {
+                            connecting -> R.string.btn_connecting
+                            cableConnected -> R.string.btn_disconnect
+                            else -> R.string.btn_connect
+                        }
+                    ),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+
+            if (mode == "cable" && state is ConnectionState.Error) {
+                Text(state.messageFa, color = MaterialTheme.colorScheme.error)
             }
         }
     }
 }
 
 @Composable
-private fun DropdownField(
+private fun ModeTab(
+    text: String,
+    icon: ImageVector,
+    selected: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(48.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.onSurfaceVariant
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, null, Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(text, style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
+@Composable
+private fun SelectField(
     label: String,
     value: String,
+    icon: ImageVector,
     enabled: Boolean,
-    testTag: String,
-    options: List<Pair<String, () -> Unit>>,
-    modifier: Modifier = Modifier
+    tag: String,
+    options: List<Option>
 ) {
     var expanded by remember { mutableStateOf(false) }
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Box(modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(
-                onClick = {
-                    if (enabled) {
-                        expanded = true
-                        dbg("04", "menu=$testTag")
-                    }
-                },
-                enabled = enabled,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(testTag),
-                shape = RoundedCornerShape(10.dp)
+    Box {
+        Surface(
+            onClick = { expanded = true; dbg("04", "menu=$tag") },
+            enabled = enabled,
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            modifier = Modifier.fillMaxWidth().testTag(tag)
+        ) {
+            Row(
+                Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    LtrText(
-                        text = value,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f)
+                Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Icon(
-                        imageVector = Icons.Rounded.ArrowDropDown,
-                        contentDescription = null
-                    )
+                    LtrText(text = value, style = MaterialTheme.typography.titleSmall)
                 }
+                Icon(Icons.Rounded.ExpandMore, null)
             }
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false }
-            ) {
-                options.forEach { (optionText, onSelect) ->
-                    DropdownMenuItem(
-                        text = {
-                            LtrText(
-                                text = optionText,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        },
-                        onClick = {
-                            expanded = false
-                            onSelect()
-                        }
-                    )
-                }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { LtrText(text = option.label, style = MaterialTheme.typography.bodyLarge) },
+                    trailingIcon = { if (option.selected) Icon(Icons.Rounded.Check, null) },
+                    onClick = { expanded = false; option.onClick() }
+                )
             }
         }
     }
