@@ -30,7 +30,7 @@
     <string name="title_cal_z">کالیبراسیون محور Z</string>
     <string name="title_cal_nozzle">کالیبراسیون نوک نازل اکسترودر</string>
     <string name="title_cal_extruder">کالیبراسیون موتور اکسترودر</string>
-    <string name="title_motion_tuning">تنظیم سرعت و شتاب محورها</string>
+    <string name="title_motion_tuning">سرعت و لرزش</string>
     <string name="title_test_extruder">تست اکسترودر</string>
     <string name="title_test_bed">تست صفحه داغ</string>
     <string name="motion_disable_steppers">خاموش کردن کلیه درایورهای فعال موتورها</string>
@@ -245,4 +245,19 @@
     <string name="vib_stopped">متوقف شد؛ مقدار قبلی برگشت.</string>
     <string name="vib_stop">توقف</string>
     <string name="vib_close">بستن</string>
+    <string name="tune_group_speed">سرعت</string>
+    <string name="tune_group_accel">شتاب</string>
+    <string name="tune_group_vib">لرزش و صدا</string>
+    <string name="tune_max_acc_x">بیشینه شتاب X (mm/s²)</string>
+    <string name="tune_max_acc_y">بیشینه شتاب Y (mm/s²)</string>
+    <string name="tune_max_acc_z">بیشینه شتاب Z (mm/s²)</string>
+    <string name="tune_damp_x">میرایی X (0.01 تا 0.4)</string>
+    <string name="tune_damp_y">میرایی Y (0.01 تا 0.4)</string>
+    <string name="tune_info_load">برای تغییر مقادیر، اول «خواندن مقادیر ذخیره‌شده» را بزن.</string>
+    <string name="tune_no_m201">فرمویر بیشینه شتاب محورها (M201) را گزارش نکرد.</string>
+    <string name="tune_high_accel">شتاب بالا است؛ احتمال لرزش و پرش موتور بیشتر می‌شود.</string>
+    <string name="tune_hint">سرعت و شتاب کمتر معمولاً لرزش و صدا را کم می‌کند. یک مقدار را تغییر بده، اعمال و تست کن.</string>
+    <string name="msg_cold_on">محافظت اکسترود سرد خاموش است.</string>
+    <string name="msg_hotend_on">هیتر نازل روشن است.</string>
+    <string name="msg_bed_on">هیتر صفحه داغ روشن است.</string>
 </resources>

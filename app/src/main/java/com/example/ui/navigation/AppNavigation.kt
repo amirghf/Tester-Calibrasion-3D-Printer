@@ -90,9 +90,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
+import com.example.ui.components.AppNotice
 import com.example.ui.components.GlobalStatusBanners
 import com.example.ui.components.LtrText
+import com.example.ui.components.MessageLevel
 import com.example.ui.components.StatusPill
+import com.example.ui.components.messageLevel
 import com.example.ui.screens.calibration.AxisCalibrationScreen
 import com.example.ui.screens.calibration.NozzleCalibrationScreen
 import com.example.ui.screens.connection.ConnectionScreen
@@ -261,7 +264,15 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             contentWindowInsets = WindowInsets.safeDrawing,
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+            snackbarHost = {
+                SnackbarHost(snackbarHostState) { data ->
+                    AppNotice(
+                        messageLevel(data.visuals.message),
+                        data.visuals.message,
+                        Modifier.padding(12.dp)
+                    )
+                }
+            },
             topBar = {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -347,6 +358,26 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                         isEmergencyStopped = uiState.isEmergencyStopped,
                         onResetEmergency = { viewModel.resetAfterEmergencyStop() }
                     )
+                    val noticeModifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                    val link = uiState.connectionState
+                    if (link is com.example.core.model.ConnectionState.Error && currentRoute != Routes.CONNECTION) {
+                        AppNotice(MessageLevel.ERROR, link.messageFa, noticeModifier)
+                    }
+                    if (uiState.isThermistorError && currentRoute != Routes.TEST_EXTRUDER && currentRoute != Routes.TEST_BED) {
+                        AppNotice(MessageLevel.ERROR, stringResource(R.string.lcd_thermistor_error), noticeModifier)
+                    }
+                    if (calibrationActive && currentRoute == Routes.MOTION) {
+                        AppNotice(MessageLevel.WARNING, stringResource(R.string.cal_other), noticeModifier)
+                    }
+                    if (uiState.allowColdExtrusion) {
+                        AppNotice(MessageLevel.WARNING, stringResource(R.string.msg_cold_on), noticeModifier)
+                    }
+                    if ((uiState.hotendCommandedTargetC ?: 0.0) > 0.0 && currentRoute != Routes.TEST_EXTRUDER) {
+                        AppNotice(MessageLevel.INFO, stringResource(R.string.msg_hotend_on), noticeModifier)
+                    }
+                    if ((uiState.bedCommandedTargetC ?: 0.0) > 0.0 && currentRoute != Routes.TEST_BED) {
+                        AppNotice(MessageLevel.INFO, stringResource(R.string.msg_bed_on), noticeModifier)
+                    }
 
                     Box(
                         modifier = Modifier
