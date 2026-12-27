@@ -198,4 +198,21 @@
     <string name="nozzle_down">پایین %1$s</string>
     <string name="nozzle_up">بالا %1$s</string>
     <string name="nozzle_ok">کاغذ کمی گیر می‌کند</string>
+    <string name="cal_warn_axis">هر سه محور هوم می‌شوند و موتورها حرکت می‌کنند. مسیر را خالی کن و کنار دستگاه باش.</string>
+    <string name="cal_warn_e">نازل تا 200 درجه گرم می‌شود. فیلامنت را جا بزن و کنار دستگاه باش.</string>
+    <string name="cal_warn_nozzle">محورها هوم می‌شوند و نازل وسط شیشه می‌آید. نازل و شیشه تمیز باشند.</string>
+    <string name="cal_begin">آماده‌سازی و شروع</string>
+    <string name="cal_yes_save">بله، دقیق است (ذخیره)</string>
+    <string name="cal_done_saved">کالیبراسیون درست شد و در EEPROM ذخیره شد ✓</string>
+    <string name="cal_connect">ابتدا به پرینتر متصل شوید.</string>
+    <string name="cal_busy">در حال انجام…</string>
+    <string name="cal_round">دور %1$d</string>
+    <string name="cal_other">یک کالیبراسیون دیگر نیمه‌کاره است. ابتدا لغوش کنید.</string>
+    <string name="cal_cancel">لغو و برگشت به تنظیمات ذخیره‌شده</string>
+    <string name="cal_err_command">دستور اجرا نشد.</string>
+    <string name="cal_err_position">موقعیت محور با مقدار مورد انتظار یکی نیست. لغو کنید.</string>
+    <string name="cal_err_heat">نازل به دمای لازم نرسید.</string>
+    <string name="cal_err_verify">مقدار خوانده‌شده با مقدار فرستاده‌شده یکی نیست.</string>
+    <string name="cal_err_limit">بیشتر از این مجاز نیست.</string>
+    <string name="nozzle_save">کاغذ کمی گیر می‌کند (ذخیره)</string>
 </resources>

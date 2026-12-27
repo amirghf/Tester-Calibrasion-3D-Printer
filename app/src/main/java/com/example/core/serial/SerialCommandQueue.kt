@@ -7,6 +7,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -311,7 +312,11 @@ class SerialCommandQueue(
                 onLog(LogDirection.ERROR, line, false)
                 activeLines?.add(line)
                 if (!line.lowercase().contains("resend")) {
-                    activeAck?.complete(Unit)
+                    val ack = activeAck
+                    scope.launch {
+                        delay(700L)
+                        ack?.complete(Unit)
+                    }
                 }
             }
             GcodeLineParser.isOk(line) -> {

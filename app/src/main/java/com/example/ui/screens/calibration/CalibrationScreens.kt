@@ -1,27 +1,20 @@
 package com.example.ui.screens.calibration
 
-import android.util.Log
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import com.example.BuildConfig
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.ui.components.*
+import com.example.ui.state.*
 import java.util.Locale
 
 private const val E_MARK_MM = 120.0
-
-private fun dbg(number: String, message: String) {
-    if (BuildConfig.DEBUG) Log.d("MT_DBG", "MT_DBG_$number $message")
-}
 
 private fun fmt(value: Double): String = String.format(Locale.US, "%.2f", value)
 
@@ -37,197 +30,168 @@ private fun parseNumber(text: String): Double? = text.trim().map { c ->
 @Composable
 fun AxisCalibrationScreen(
     axis: Char,
-    savedSteps: Double?,
-    minExtrudeTempC: Int,
+    engine: CalibrationEngine,
+    connected: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val s by engine.state.collectAsStateWithLifecycle()
+    var measured by rememberSaveable { mutableStateOf("") }
+    var inputError by rememberSaveable { mutableStateOf(false) }
     val isE = axis == 'E'
-    val distance = if (axis == 'Z') 50.0 else 100.0
-    var step by rememberSaveable { mutableStateOf(0) }
-    var round by rememberSaveable { mutableStateOf(1) }
-    var stepsText by rememberSaveable { mutableStateOf("") }
-    var measuredText by rememberSaveable { mutableStateOf("") }
-    var error by rememberSaveable { mutableStateOf(false) }
+    val distance = engine.distance(axis).toInt()
 
-    LaunchedEffect(Unit) { dbg("25", "screen=cal_$axis") }
-    LaunchedEffect(savedSteps) {
-        if (stepsText.isEmpty() && savedSteps != null) stepsText = fmt(savedSteps)
+    LaunchedEffect(connected) { if (!connected) engine.reset() }
+    DisposableEffect(Unit) { onDispose { if (isE) engine.leaveExtruder() } }
+
+    CalFrame(modifier, s, axis, connected, engine) {
+        LcdValue(stringResource(R.string.cal_steps), if (s.axis == axis) fmt(s.steps) else "—",
+            LcdColors.value, Modifier.fillMaxWidth())
+        if (isE && s.temp != null) {
+            LcdValue(stringResource(R.string.lcd_sensor_temp), fmt(s.temp ?: 0.0),
+                LcdColors.target, Modifier.fillMaxWidth())
+        }
+        val phase = if (s.axis == axis) s.phase else CalPhase.IDLE
+        val free = connected && !s.busy
+        when (phase) {
+            CalPhase.IDLE -> {
+                Text(stringResource(if (isE) R.string.cal_warn_e else R.string.cal_warn_axis))
+                BigButton(stringResource(R.string.cal_begin), free) { engine.start(axis) }
+            }
+            CalPhase.READY -> {
+                Text(stringResource(if (isE) R.string.cal_mark_e else R.string.cal_mark_axis))
+                BigButton(stringResource(R.string.cal_move, distance), free) {
+                    measured = ""
+                    inputError = false
+                    engine.move()
+                }
+            }
+            CalPhase.MOVED -> {
+                Text(stringResource(R.string.cal_question, distance),
+                    style = MaterialTheme.typography.titleMedium)
+                BigButton(stringResource(R.string.cal_yes_save), free) { engine.answerYes() }
+                OutlinedTextField(
+                    value = measured,
+                    onValueChange = { measured = it; inputError = false },
+                    label = { Text(stringResource(if (isE) R.string.cal_remaining else R.string.cal_measured)) },
+                    singleLine = true,
+                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                BigButton(stringResource(R.string.cal_no), free) {
+                    val input = parseNumber(measured)
+                    val real = if (input == null) null else if (isE) E_MARK_MM - input else input
+                    if (real == null || CalMath.newSteps(s.steps, distance.toDouble(), real) == null) {
+                        inputError = true
+                    } else {
+                        engine.answerNo(real)
+                    }
+                }
+                if (inputError) {
+                    Text(stringResource(R.string.cal_invalid), color = MaterialTheme.colorScheme.error)
+                }
+            }
+            CalPhase.DONE -> {
+                Text(stringResource(R.string.cal_done_saved), style = MaterialTheme.typography.titleLarge,
+                    color = LcdColors.value)
+                BigButton(stringResource(R.string.cal_restart), free) { engine.start(axis) }
+            }
+        }
     }
+}
 
-    fun go(next: Int) {
-        step = next
-        error = false
-        dbg("26", "axis=$axis step=$next round=$round")
+@Composable
+fun NozzleCalibrationScreen(
+    engine: CalibrationEngine,
+    connected: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val s by engine.state.collectAsStateWithLifecycle()
+    LaunchedEffect(connected) { if (!connected) engine.reset() }
+
+    CalFrame(modifier, s, 'N', connected, engine) {
+        val phase = if (s.axis == 'N') s.phase else CalPhase.IDLE
+        val free = connected && !s.busy
+        LcdValue(stringResource(R.string.nozzle_offset),
+            if (s.axis == 'N') fmt(CalMath.nozzleOffset(s.oldZ, s.logicalZ)) else "—",
+            LcdColors.value, Modifier.fillMaxWidth())
+        when (phase) {
+            CalPhase.IDLE -> {
+                Text(stringResource(R.string.cal_warn_nozzle))
+                BigButton(stringResource(R.string.cal_begin), free) { engine.startNozzle() }
+            }
+            CalPhase.READY, CalPhase.MOVED -> {
+                Text(stringResource(R.string.nozzle_paper))
+                listOf(0.1, 0.05, 0.01).forEach { amount ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(
+                            onClick = { engine.nudge(-amount) },
+                            enabled = free,
+                            modifier = Modifier.weight(1f).height(52.dp)
+                        ) { Text(stringResource(R.string.nozzle_down, fmt(amount))) }
+                        FilledTonalButton(
+                            onClick = { engine.nudge(amount) },
+                            enabled = free,
+                            modifier = Modifier.weight(1f).height(52.dp)
+                        ) { Text(stringResource(R.string.nozzle_up, fmt(amount))) }
+                    }
+                }
+                BigButton(stringResource(R.string.nozzle_save), free) { engine.saveNozzle() }
+            }
+            CalPhase.DONE -> {
+                Text(stringResource(R.string.cal_done_saved), style = MaterialTheme.typography.titleLarge,
+                    color = LcdColors.value)
+                BigButton(stringResource(R.string.cal_restart), free) { engine.startNozzle() }
+            }
+        }
     }
+}
 
+@Composable
+private fun CalFrame(
+    modifier: Modifier,
+    s: CalState,
+    axis: Char,
+    connected: Boolean,
+    engine: CalibrationEngine,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val other = s.axis != null && s.axis != axis &&
+        (s.phase == CalPhase.READY || s.phase == CalPhase.MOVED || s.busy)
     LcdScreen(modifier) {
         LcdPanel {
-            Text(stringResource(R.string.cal_preview), style = MaterialTheme.typography.bodySmall,
-                color = LcdColors.target)
-            Text(stringResource(R.string.cal_progress, step + 1, round),
-                style = MaterialTheme.typography.titleSmall)
-            LinearProgressIndicator(progress = { (step + 1) / 5f }, modifier = Modifier.fillMaxWidth())
-            LcdValue(stringResource(R.string.cal_steps), stepsText.ifEmpty { "—" },
-                LcdColors.value, Modifier.fillMaxWidth())
-        }
-        LcdPanel {
-            when (step) {
-                0 -> {
-                    Text(stringResource(if (isE) R.string.cal_prepare_e else R.string.cal_prepare_axis,
-                        if (isE) minExtrudeTempC.toString() else axis.toString()))
-                    NumberField(stepsText, stringResource(R.string.cal_steps_input), "cal_steps") {
-                        stepsText = it
-                        error = false
-                    }
-                    MainButton(stringResource(R.string.cal_next)) {
-                        if ((parseNumber(stepsText) ?: 0.0) > 0.0) go(1) else error = true
-                    }
-                }
-                1 -> {
-                    Text(stringResource(if (isE) R.string.cal_mark_e else R.string.cal_mark_axis))
-                    MainButton(stringResource(R.string.cal_marked)) { go(2) }
-                }
-                2 -> {
-                    Text(stringResource(R.string.cal_move_info, axis.toString(), distance.toInt()))
-                    MainButton(stringResource(R.string.cal_move, distance.toInt())) { go(3) }
-                }
-                3 -> {
-                    Text(stringResource(R.string.cal_question, distance.toInt()),
-                        style = MaterialTheme.typography.titleMedium)
-                    MainButton(stringResource(R.string.cal_yes)) { go(4) }
-                    NumberField(
-                        measuredText,
-                        stringResource(if (isE) R.string.cal_remaining else R.string.cal_measured),
-                        "cal_measured"
-                    ) {
-                        measuredText = it
-                        error = false
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            val input = parseNumber(measuredText)
-                            val old = parseNumber(stepsText)
-                            val moved = if (input == null) null else if (isE) E_MARK_MM - input else input
-                            if (old != null && moved != null && moved >= distance * 0.5 && moved <= distance * 1.5) {
-                                stepsText = fmt(old * distance / moved)
-                                measuredText = ""
-                                round += 1
-                                go(1)
-                            } else {
-                                error = true
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().height(52.dp).testTag("cal_no")
-                    ) { Text(stringResource(R.string.cal_no)) }
-                }
-                else -> {
-                    Text(stringResource(R.string.cal_done), style = MaterialTheme.typography.titleLarge,
-                        color = LcdColors.value)
-                    LtrText(text = "M92 $axis$stepsText\nM500")
-                    Text(stringResource(R.string.cal_save_later))
-                    MainButton(stringResource(R.string.cal_restart)) {
-                        round = 1
-                        measuredText = ""
-                        go(0)
-                    }
-                }
+            if (!connected) Text(stringResource(R.string.cal_connect))
+            if (s.busy) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text(stringResource(R.string.cal_busy))
             }
-            if (error) {
-                Text(stringResource(R.string.cal_invalid), color = MaterialTheme.colorScheme.error)
+            if (s.axis == axis && s.error != CalError.NONE) {
+                val res = when (s.error) {
+                    CalError.COMMAND -> R.string.cal_err_command
+                    CalError.BAD_VALUE -> R.string.cal_invalid
+                    CalError.POSITION -> R.string.cal_err_position
+                    CalError.HEAT_TIMEOUT -> R.string.cal_err_heat
+                    CalError.VERIFY -> R.string.cal_err_verify
+                    else -> R.string.cal_err_limit
+                }
+                Text(stringResource(res), color = MaterialTheme.colorScheme.error)
+                LtrText(text = s.detail)
             }
-            if (step in 1..3) {
-                TextButton(onClick = { go(step - 1) }) { Text(stringResource(R.string.cal_back)) }
+            if (s.axis == axis) Text(stringResource(R.string.cal_round, s.round))
+            if (other) Text(stringResource(R.string.cal_other)) else content()
+            if (other || (s.axis == axis && s.phase != CalPhase.DONE)) {
+                OutlinedButton(
+                    onClick = { engine.cancel() },
+                    enabled = connected,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.cal_cancel)) }
             }
         }
     }
 }
 
 @Composable
-fun NozzleCalibrationScreen(modifier: Modifier = Modifier) {
-    var step by rememberSaveable { mutableStateOf(0) }
-    var currentText by rememberSaveable { mutableStateOf("0") }
-    var delta by rememberSaveable { mutableStateOf(0.0) }
-    var error by rememberSaveable { mutableStateOf(false) }
-    val result = (parseNumber(currentText) ?: 0.0) + delta
-
-    LaunchedEffect(Unit) { dbg("25", "screen=cal_nozzle") }
-
-    LcdScreen(modifier) {
-        LcdPanel {
-            Text(stringResource(R.string.cal_preview), style = MaterialTheme.typography.bodySmall,
-                color = LcdColors.target)
-            LcdValue(stringResource(R.string.nozzle_offset), fmt(result), LcdColors.value,
-                Modifier.fillMaxWidth())
-        }
-        LcdPanel {
-            when (step) {
-                0 -> {
-                    Text(stringResource(R.string.nozzle_prepare))
-                    NumberField(currentText, stringResource(R.string.nozzle_current), "nozzle_current") {
-                        currentText = it
-                        error = false
-                    }
-                    MainButton(stringResource(R.string.cal_next)) {
-                        if (parseNumber(currentText) != null) {
-                            step = 1
-                            dbg("27", "step=1")
-                        } else {
-                            error = true
-                        }
-                    }
-                }
-                1 -> {
-                    Text(stringResource(R.string.nozzle_paper))
-                    listOf(0.05, 0.01).forEach { amount ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilledTonalButton(
-                                onClick = { delta -= amount; dbg("27", "delta=$delta") },
-                                modifier = Modifier.weight(1f).height(56.dp)
-                            ) { Text(stringResource(R.string.nozzle_down, fmt(amount))) }
-                            FilledTonalButton(
-                                onClick = { delta += amount; dbg("27", "delta=$delta") },
-                                modifier = Modifier.weight(1f).height(56.dp)
-                            ) { Text(stringResource(R.string.nozzle_up, fmt(amount))) }
-                        }
-                    }
-                    MainButton(stringResource(R.string.nozzle_ok)) {
-                        step = 2
-                        dbg("27", "step=2 offset=${fmt((parseNumber(currentText) ?: 0.0) + delta)}")
-                    }
-                }
-                else -> {
-                    Text(stringResource(R.string.cal_done), style = MaterialTheme.typography.titleLarge,
-                        color = LcdColors.value)
-                    LtrText(text = "M851 Z${fmt(result)}\nM500")
-                    Text(stringResource(R.string.cal_save_later))
-                    MainButton(stringResource(R.string.cal_restart)) {
-                        step = 0
-                        delta = 0.0
-                        dbg("27", "step=0")
-                    }
-                }
-            }
-            if (error) {
-                Text(stringResource(R.string.cal_invalid), color = MaterialTheme.colorScheme.error)
-            }
-        }
+private fun BigButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        Text(text)
     }
-}
-
-@Composable
-private fun NumberField(value: String, label: String, tag: String, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(label) },
-        singleLine = true,
-        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-        modifier = Modifier.fillMaxWidth().testTag(tag)
-    )
-}
-
-@Composable
-private fun MainButton(text: String, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(text) }
 }

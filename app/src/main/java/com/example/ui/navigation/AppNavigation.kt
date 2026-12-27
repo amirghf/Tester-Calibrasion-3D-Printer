@@ -385,19 +385,19 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                             }
 
                             composable(Routes.CAL_X) {
-                                AxisCalibrationScreen('X', uiState.eepromSettings?.stepsPerMm?.x, uiState.machineConfig.minExtrudeTempC)
+                                AxisCalibrationScreen('X', viewModel.calibration, uiState.isConnected)
                             }
                             composable(Routes.CAL_Y) {
-                                AxisCalibrationScreen('Y', uiState.eepromSettings?.stepsPerMm?.y, uiState.machineConfig.minExtrudeTempC)
+                                AxisCalibrationScreen('Y', viewModel.calibration, uiState.isConnected)
                             }
                             composable(Routes.CAL_Z) {
-                                AxisCalibrationScreen('Z', uiState.eepromSettings?.stepsPerMm?.z, uiState.machineConfig.minExtrudeTempC)
+                                AxisCalibrationScreen('Z', viewModel.calibration, uiState.isConnected)
                             }
                             composable(Routes.CAL_NOZZLE) {
-                                NozzleCalibrationScreen()
+                                NozzleCalibrationScreen(viewModel.calibration, uiState.isConnected)
                             }
                             composable(Routes.CAL_EXTRUDER) {
-                                AxisCalibrationScreen('E', uiState.eepromSettings?.stepsPerMm?.e, uiState.machineConfig.minExtrudeTempC)
+                                AxisCalibrationScreen('E', viewModel.calibration, uiState.isConnected)
                             }
 
                             composable(Routes.MOTION_TUNING) {

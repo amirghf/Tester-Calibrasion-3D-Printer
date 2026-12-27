@@ -162,6 +162,10 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         }
     )
 
+    val calibration = CalibrationEngine(viewModelScope) { command, timeout ->
+        commandQueue.enqueue(command, timeoutMs = timeout)
+    }
+
     init {
         usbController.register()
         viewModelScope.launch {

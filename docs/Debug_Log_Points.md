@@ -250,6 +250,9 @@
 - MT_DBG_25 | زیربندهای 3.1 تا 6.1 | CalibrationScreens.kt | باز شدن صفحه | screen=cal_X، cal_Y، cal_Z، cal_E، cal_nozzle | با باز شدن تب یک خط
 - MT_DBG_26 | زیربندهای 3.1، 4.1، 5.1، 6.1 | AxisCalibrationScreen، go | تغییر گام | axis، step از 0 تا 4، round از 1 | با هر تغییر گام یک خط
 - MT_DBG_27 | زیربند 5.1 | NozzleCalibrationScreen | تنظیم افست | step=0 تا 2، delta، offset | با هر لمس یک خط
+- MT_DBG_28 | 3.2 تا 6.2 | CalibrationEngine.kt، cmd و launchTask | دستور فرستاده‌شده یا خطا | cmd=... یا error=... | فقط cmd، بدون error
+- MT_DBG_29 | 3.2 تا 6.2 | CalibrationEngine.kt، setPhase | مرحله ویزارد | axis=X,Y,Z,E,N و phase=READY,MOVED,DONE,IDLE | ترتیب READY، MOVED، DONE
+
 
 
 
