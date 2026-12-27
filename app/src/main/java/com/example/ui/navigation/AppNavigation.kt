@@ -135,14 +135,14 @@ private val primaryTabs = listOf(
     NavTabItem(Routes.CONNECTION, R.string.nav_connection, Icons.Rounded.Usb, "nav_connection"),
     NavTabItem(Routes.MOTION, R.string.nav_motion, Icons.Rounded.Gamepad, "nav_motion"),
     NavTabItem(Routes.SENSORS, R.string.nav_sensors, Icons.Rounded.Sensors, "nav_sensors"),
+    NavTabItem(Routes.TEST_EXTRUDER, R.string.nav_test_extruder, Icons.Rounded.Thermostat, "nav_test_extruder"),
+    NavTabItem(Routes.TEST_BED, R.string.nav_test_bed, Icons.Rounded.GridOn, "nav_test_bed"),
     NavTabItem(Routes.CAL_X, R.string.nav_cal_x, Icons.Rounded.SwapHoriz, "nav_cal_x"),
     NavTabItem(Routes.CAL_Y, R.string.nav_cal_y, Icons.Rounded.SwapVert, "nav_cal_y"),
     NavTabItem(Routes.CAL_Z, R.string.nav_cal_z, Icons.Rounded.Height, "nav_cal_z"),
     NavTabItem(Routes.CAL_NOZZLE, R.string.nav_cal_nozzle, Icons.Rounded.LinearScale, "nav_cal_nozzle"),
     NavTabItem(Routes.CAL_EXTRUDER, R.string.nav_cal_extruder, Icons.Rounded.PrecisionManufacturing, "nav_cal_extruder"),
     NavTabItem(Routes.MOTION_TUNING, R.string.nav_motion_tuning, Icons.Rounded.Speed, "nav_motion_tuning"),
-    NavTabItem(Routes.TEST_EXTRUDER, R.string.nav_test_extruder, Icons.Rounded.Thermostat, "nav_test_extruder"),
-    NavTabItem(Routes.TEST_BED, R.string.nav_test_bed, Icons.Rounded.GridOn, "nav_test_bed"),
     NavTabItem(Routes.LOG, R.string.nav_log, Icons.Rounded.Terminal, "nav_log")
 )
 
