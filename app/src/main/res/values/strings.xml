@@ -145,4 +145,15 @@
     <string name="motion_need_connect">برای حرکت، ابتدا به پرینتر متصل شوید.</string>
     <string name="motion_unsupported">فرمورک انتخاب‌شده دستور حرکت را پشتیبانی نمی‌کند.</string>
     <string name="motion_motors_off">خاموش کردن موتورها</string>
+    <string name="sensor_limits">لیمیت محورها</string>
+    <string name="sensor_bltouch">BLTouch</string>
+    <string name="sensor_bltouch_output">خروجی BLTouch</string>
+    <string name="bl_down">پایین</string>
+    <string name="bl_up">بالا</string>
+    <string name="bl_selftest">تست خودکار</string>
+    <string name="bl_reset">رفع هشدار و ارور</string>
+    <string name="sensor_later">دکمه‌ها در مرحله کد اصلی فعال می‌شوند.</string>
+    <string name="sensor_temps">دما (فعلی / هدف)</string>
+    <string name="sensor_nozzle">نازل</string>
+    <string name="sensor_bed">صفحه داغ</string>
 </resources>
