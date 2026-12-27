@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- STMicroelectronics (STM32F407 / MW-X1 CDC Virtual COM Port) -->
+    <usb-device vendor-id="1155" />
+    <!-- QinHeng Electronics (CH340 / CH341) -->
+    <usb-device vendor-id="6790" />
+    <!-- Silicon Labs (CP210x) -->
+    <usb-device vendor-id="4292" />
+    <!-- FTDI (FT232R / FT231X) -->
+    <usb-device vendor-id="1027" />
+    <!-- Prolific (PL2303) -->
+    <usb-device vendor-id="1659" />
+    <!-- Arduino CDC -->
+    <usb-device vendor-id="9025" />
+    <!-- SparkFun / ATmega32U4 -->
+    <usb-device vendor-id="6991" />
+</resources>

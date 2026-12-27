@@ -1,0 +1,6 @@
+{
+  "name": "میکرتیون",
+  "description": "ابزار بومی اندروید برای تست، تنظیم، کالیبراسیون و پایش پرینتر سه‌بعدی MW-X1 (STM32F407) با ارتباط USB OTG و شبیه‌ساز داخلی",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

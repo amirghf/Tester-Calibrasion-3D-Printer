@@ -1,0 +1,169 @@
+{
+  "id": "makercore",
+  "displayName": "Maker Core firmware",
+  "description": "پروفایل اختصاصی فرمور MakerCore. چون فایل‌های مرجع دستورها هنوز پیوست نشده‌اند، هیچ دستوری حدس زده نشده است و قابلیت‌های تأییدنشده در فهرست «نیازمند پشتیبانی فرمور» قرار دارند.",
+  "sourceAttached": false,
+  "commands": {
+    "emergency_stop": {
+      "labelFa": "توقف اضطراری سخت‌افزاری",
+      "category": "ایمنی",
+      "template": null,
+      "verified": false,
+      "noteFa": "تا دریافت مستندات MakerCore، کلید اضطراری M112 را با هشدار ایمنی به صورت مستقیم ارسال می‌کند."
+    },
+    "firmware_info": {
+      "labelFa": "خواندن اطلاعات فرمور",
+      "category": "فرمور و حافظه",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار فایل پیوست دستورات MakerCore برای تأیید معادل M115"
+    },
+    "report_settings": {
+      "labelFa": "خواندن تنظیمات فعال",
+      "category": "فرمور و حافظه",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار فایل پیوست دستورات MakerCore برای تأیید معادل M503"
+    },
+    "save_eeprom": {
+      "labelFa": "ذخیره تنظیمات در حافظه دائم",
+      "category": "فرمور و حافظه",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار فایل پیوست دستورات MakerCore برای تأیید معادل M500"
+    },
+    "load_eeprom": {
+      "labelFa": "بازیابی تنظیمات از حافظه",
+      "category": "فرمور و حافظه",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار فایل پیوست دستورات MakerCore برای تأیید معادل M501"
+    },
+    "factory_reset": {
+      "labelFa": "بازگردانی تنظیمات کارخانه",
+      "category": "فرمور و حافظه",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار فایل پیوست دستورات MakerCore برای تأیید معادل M502"
+    },
+    "home": {
+      "labelFa": "هومینگ محورها",
+      "category": "حرکت",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل G28 در MakerCore"
+    },
+    "move_linear": {
+      "labelFa": "حرکت خطی محور",
+      "category": "حرکت",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل G0/G1 در MakerCore"
+    },
+    "disable_steppers": {
+      "labelFa": "خاموش کردن موتورها",
+      "category": "حرکت",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M84 در MakerCore"
+    },
+    "endstop_status": {
+      "labelFa": "خواندن وضعیت Endstopها",
+      "category": "سنسورها",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M119 در MakerCore"
+    },
+    "probe_repeatability": {
+      "labelFa": "تست تکرارپذیری BLTouch",
+      "category": "سنسورها",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M48 در MakerCore"
+    },
+    "set_probe_offset": {
+      "labelFa": "تنظیم افست سنسور نسبت به نازل",
+      "category": "کالیبراسیون",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M851 در MakerCore"
+    },
+    "set_steps_per_mm": {
+      "labelFa": "تنظیم steps/mm",
+      "category": "کالیبراسیون",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M92 در MakerCore"
+    },
+    "set_max_feedrate": {
+      "labelFa": "تنظیم بیشینه سرعت",
+      "category": "لرزش و صدا",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M203 در MakerCore"
+    },
+    "set_max_accel": {
+      "labelFa": "تنظیم بیشینه شتاب",
+      "category": "لرزش و صدا",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M201/M204 در MakerCore"
+    },
+    "set_jerk_jd": {
+      "labelFa": "تنظیم Jerk یا Junction Deviation",
+      "category": "لرزش و صدا",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M205 در MakerCore"
+    },
+    "stepper_current": {
+      "labelFa": "تنظیم جریان موتور استپر",
+      "category": "موتور Z",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M906 یا پشتیبانی درایور در MakerCore"
+    },
+    "z_align": {
+      "labelFa": "تراز خودکار دو موتور Z",
+      "category": "موتور Z",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل G34 در MakerCore"
+    },
+    "report_temp": {
+      "labelFa": "خواندن دما",
+      "category": "دما",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M105 در MakerCore"
+    },
+    "pid_autotune": {
+      "labelFa": "کالیبراسیون خودکار PID",
+      "category": "دما",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M303 در MakerCore"
+    },
+    "set_hotend_temp": {
+      "labelFa": "تنظیم دمای هات‌اند",
+      "category": "دما",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M104 در MakerCore"
+    },
+    "set_bed_temp": {
+      "labelFa": "تنظیم دمای صفحه داغ",
+      "category": "دما",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M140 در MakerCore"
+    },
+    "allow_cold_extrusion": {
+      "labelFa": "لغو موقت قفل اکسترود سرد",
+      "category": "ایمنی اکسترودر",
+      "template": null,
+      "verified": false,
+      "noteFa": "در انتظار تأیید معادل M302 در MakerCore"
+    }
+  }
+}

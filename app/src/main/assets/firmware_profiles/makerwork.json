@@ -1,0 +1,169 @@
+{
+  "id": "makerwork",
+  "displayName": "MakerWork (سازگار با Marlin)",
+  "description": "پروفایل کامل MakerWork با مجموعه دستورات استاندارد سازگار با Marlin 2.x؛ آماده برای اتصال واقعی، شبیه‌ساز MW-X1، حرکت و کالیبراسیون.",
+  "sourceAttached": true,
+  "commands": {
+    "emergency_stop": {
+      "labelFa": "توقف اضطراری سخت‌افزاری",
+      "category": "ایمنی",
+      "template": "M112",
+      "verified": true,
+      "noteFa": "خارج از صف و با بالاترین اولویت ارسال می‌شود"
+    },
+    "firmware_info": {
+      "labelFa": "خواندن اطلاعات فرمور",
+      "category": "فرمور و حافظه",
+      "template": "M115",
+      "verified": true,
+      "noteFa": "نام فرمور، نسخه، قابلیت‌ها و شناسه برد"
+    },
+    "report_settings": {
+      "labelFa": "خواندن تنظیمات فعال",
+      "category": "فرمور و حافظه",
+      "template": "M503",
+      "verified": true,
+      "noteFa": "گزارش steps/mm، شتاب، سرعت، Jerk، افست و PID"
+    },
+    "save_eeprom": {
+      "labelFa": "ذخیره تنظیمات در حافظه دائم",
+      "category": "فرمور و حافظه",
+      "template": "M500",
+      "verified": true,
+      "noteFa": "ثبت مقادیر فعال رم در EEPROM"
+    },
+    "load_eeprom": {
+      "labelFa": "بازیابی تنظیمات از حافظه",
+      "category": "فرمور و حافظه",
+      "template": "M501",
+      "verified": true,
+      "noteFa": "بازخوانی مقادیر ذخیره‌شده در EEPROM به رم"
+    },
+    "factory_reset": {
+      "labelFa": "بازگردانی تنظیمات کارخانه",
+      "category": "فرمور و حافظه",
+      "template": "M502",
+      "verified": true,
+      "noteFa": "بازگردانی تنظیمات رم به مقادیر پیش‌فرض"
+    },
+    "home": {
+      "labelFa": "هومینگ محورها",
+      "category": "حرکت",
+      "template": "G28",
+      "verified": true,
+      "noteFa": "هومینگ تکی یا همه محورها"
+    },
+    "move_linear": {
+      "labelFa": "حرکت خطی محور",
+      "category": "حرکت",
+      "template": "G1",
+      "verified": true,
+      "noteFa": "حرکت کنترل‌شده با سرعت مشخص"
+    },
+    "disable_steppers": {
+      "labelFa": "خاموش کردن درایور موتورها",
+      "category": "حرکت",
+      "template": "M84",
+      "verified": true,
+      "noteFa": "غیرفعال‌سازی کلیه درایورهای فعال موتورها"
+    },
+    "endstop_status": {
+      "labelFa": "خواندن وضعیت Endstopها",
+      "category": "سنسورها",
+      "template": "M119",
+      "verified": true,
+      "noteFa": "نمایش TRIGGERED / open برای همه سنسورهای حد"
+    },
+    "probe_repeatability": {
+      "labelFa": "تست تکرارپذیری BLTouch",
+      "category": "سنسورها",
+      "template": "M48",
+      "verified": true,
+      "noteFa": "نمونه‌گیری چندباره برای محاسبه انحراف معیار"
+    },
+    "set_probe_offset": {
+      "labelFa": "تنظیم افست سنسور نسبت به نازل",
+      "category": "کالیبراسیون",
+      "template": "M851",
+      "verified": true,
+      "noteFa": "تنظیم مقادیر X/Y/Z برای پروب"
+    },
+    "set_steps_per_mm": {
+      "labelFa": "تنظیم steps/mm",
+      "category": "کالیبراسیون",
+      "template": "M92",
+      "verified": true,
+      "noteFa": "کالیبراسیون گام بر میلی‌متر محورها و اکسترودر"
+    },
+    "set_max_feedrate": {
+      "labelFa": "تنظیم بیشینه سرعت",
+      "category": "سرعت و شتاب",
+      "template": "M203",
+      "verified": true,
+      "noteFa": "محدودیت بیشینه سرعت محورها"
+    },
+    "set_max_accel": {
+      "labelFa": "تنظیم بیشینه شتاب",
+      "category": "سرعت و شتاب",
+      "template": "M201",
+      "verified": true,
+      "noteFa": "محدودیت بیشینه شتاب محورها"
+    },
+    "set_jerk_jd": {
+      "labelFa": "تنظیم Jerk یا Junction Deviation",
+      "category": "سرعت و شتاب",
+      "template": "M205",
+      "verified": true,
+      "noteFa": "پارامترهای تغییر جهت و سرعت گوشه‌ها"
+    },
+    "stepper_current": {
+      "labelFa": "تنظیم جریان موتور استپر",
+      "category": "موتور Z",
+      "template": "M906",
+      "verified": true,
+      "noteFa": "نیازمند درایور هوشمند TMC در حالت UART/SPI"
+    },
+    "z_align": {
+      "labelFa": "تراز خودکار دو موتور Z",
+      "category": "موتور Z",
+      "template": "G34",
+      "verified": true,
+      "noteFa": "فعال‌سازی تنها در صورت وجود دو موتور مستقل Z"
+    },
+    "report_temp": {
+      "labelFa": "خواندن دما",
+      "category": "دما",
+      "template": "M105",
+      "verified": true,
+      "noteFa": "گزارش دمای واقعی و هدف هات‌اند و صفحه داغ"
+    },
+    "pid_autotune": {
+      "labelFa": "کالیبراسیون خودکار PID",
+      "category": "دما",
+      "template": "M303",
+      "verified": true,
+      "noteFa": "یافتن ضرایب Kp/Ki/Kd برای هات‌اند یا صفحه داغ"
+    },
+    "set_hotend_temp": {
+      "labelFa": "تنظیم دمای هات‌اند",
+      "category": "دما",
+      "template": "M104",
+      "verified": true,
+      "noteFa": "تنظیم دمای هدف اکسترودر بدون توقف انتظار"
+    },
+    "set_bed_temp": {
+      "labelFa": "تنظیم دمای صفحه داغ",
+      "category": "دما",
+      "template": "M140",
+      "verified": true,
+      "noteFa": "تنظیم دمای هدف صفحه داغ بدون توقف انتظار"
+    },
+    "allow_cold_extrusion": {
+      "labelFa": "لغو موقت قفل اکسترود سرد",
+      "category": "ایمنی اکسترودر",
+      "template": "M302",
+      "verified": true,
+      "noteFa": "فعال یا غیرفعال کردن قانون حداقل دمای اکسترود"
+    }
+  }
+}

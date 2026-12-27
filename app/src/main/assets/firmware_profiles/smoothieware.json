@@ -1,0 +1,141 @@
+{
+  "id": "smoothieware",
+  "displayName": "Smoothieware (استاندارد)",
+  "description": "پروفایل استاندارد Smoothieware با پشتیبانی از دستورات اصلی حرکت، هومینگ، سنسورها و دما.",
+  "sourceAttached": true,
+  "commands": {
+    "emergency_stop": {
+      "labelFa": "توقف اضطراری سخت‌افزاری",
+      "category": "ایمنی",
+      "template": "M112",
+      "verified": true,
+      "noteFa": "خارج از صف ارسال می‌شود"
+    },
+    "firmware_info": {
+      "labelFa": "خواندن اطلاعات فرمور",
+      "category": "فرمور و حافظه",
+      "template": "M115",
+      "verified": true,
+      "noteFa": "خواندن نسخه Smoothieware"
+    },
+    "report_settings": {
+      "labelFa": "خواندن تنظیمات فعال",
+      "category": "فرمور و حافظه",
+      "template": "M503",
+      "verified": true,
+      "noteFa": "گزارش تنظیمات فعلی"
+    },
+    "save_eeprom": {
+      "labelFa": "ذخیره تنظیمات در حافظه دائم",
+      "category": "فرمور و حافظه",
+      "template": "M500",
+      "verified": true,
+      "noteFa": "ذخیره در config-override"
+    },
+    "load_eeprom": {
+      "labelFa": "بازیابی تنظیمات از حافظه",
+      "category": "فرمور و حافظه",
+      "template": "M501",
+      "verified": true,
+      "noteFa": "بازیابی تنظیمات"
+    },
+    "home": {
+      "labelFa": "هومینگ محورها",
+      "category": "حرکت",
+      "template": "G28",
+      "verified": true,
+      "noteFa": "هومینگ تکی یا همه محورها"
+    },
+    "move_linear": {
+      "labelFa": "حرکت خطی محور",
+      "category": "حرکت",
+      "template": "G1",
+      "verified": true,
+      "noteFa": "حرکت خطی"
+    },
+    "disable_steppers": {
+      "labelFa": "خاموش کردن درایور موتورها",
+      "category": "حرکت",
+      "template": "M84",
+      "verified": true,
+      "noteFa": "آزادسازی موتورهای استپر"
+    },
+    "endstop_status": {
+      "labelFa": "خواندن وضعیت Endstopها",
+      "category": "سنسورها",
+      "template": "M119",
+      "verified": true,
+      "noteFa": "وضعیت سنسورهای حد"
+    },
+    "set_steps_per_mm": {
+      "labelFa": "تنظیم steps/mm",
+      "category": "کالیبراسیون",
+      "template": "M92",
+      "verified": true,
+      "noteFa": "تنظیم گام محورها"
+    },
+    "set_max_feedrate": {
+      "labelFa": "تنظیم بیشینه سرعت",
+      "category": "سرعت و شتاب",
+      "template": "M203",
+      "verified": true,
+      "noteFa": "محدودیت سرعت"
+    },
+    "set_max_accel": {
+      "labelFa": "تنظیم بیشینه شتاب",
+      "category": "سرعت و شتاب",
+      "template": "M201",
+      "verified": true,
+      "noteFa": "محدودیت شتاب"
+    },
+    "report_temp": {
+      "labelFa": "خواندن دما",
+      "category": "دما",
+      "template": "M105",
+      "verified": true,
+      "noteFa": "گزارش دما"
+    },
+    "pid_autotune": {
+      "labelFa": "کالیبراسیون خودکار PID",
+      "category": "دما",
+      "template": "M303",
+      "verified": true,
+      "noteFa": "تنظیم PID"
+    },
+    "factory_reset": {
+      "labelFa": "بازگردانی تنظیمات کارخانه",
+      "category": "فرمور و حافظه",
+      "template": null,
+      "verified": false,
+      "noteFa": "در Smoothieware باید فایل config-override حذف شود"
+    },
+    "probe_repeatability": {
+      "labelFa": "تست تکرارپذیری BLTouch",
+      "category": "سنسورها",
+      "template": null,
+      "verified": false,
+      "noteFa": "معادل مستقیم M48 پشتیبانی نمی‌شود"
+    },
+    "set_hotend_temp": {
+      "labelFa": "تنظیم دمای هات‌اند",
+      "category": "دما",
+      "template": "M104",
+      "verified": true,
+      "noteFa": "تنظیم دمای هدف اکسترودر"
+    },
+    "set_bed_temp": {
+      "labelFa": "تنظیم دمای صفحه داغ",
+      "category": "دما",
+      "template": "M140",
+      "verified": true,
+      "noteFa": "تنظیم دمای هدف صفحه داغ"
+    },
+    "allow_cold_extrusion": {
+      "labelFa": "لغو موقت قفل اکسترود سرد",
+      "category": "ایمنی اکسترودر",
+      "template": "M302",
+      "verified": true,
+      "noteFa": "فعال یا غیرفعال کردن قانون حداقل دمای اکسترود"
+    }
+  }
+}

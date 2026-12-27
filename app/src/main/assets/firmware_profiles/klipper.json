@@ -1,0 +1,106 @@
+{
+  "id": "klipper",
+  "displayName": "Klipper (حالت G-code)",
+  "description": "پروفایل سازگاری دستورات پایه‌ای Klipper؛ برخی تنظیمات پیشرفته نیازمند ماکرو یا ویرایش printer.cfg هستند.",
+  "sourceAttached": true,
+  "commands": {
+    "emergency_stop": {
+      "labelFa": "توقف اضطراری سخت‌افزاری",
+      "category": "ایمنی",
+      "template": "M112",
+      "verified": true,
+      "noteFa": "توقف فوری کل سیستم"
+    },
+    "firmware_info": {
+      "labelFa": "خواندن اطلاعات فرمور",
+      "category": "فرمور و حافظه",
+      "template": "M115",
+      "verified": true,
+      "noteFa": "اطلاعات نسخه Klipper"
+    },
+    "home": {
+      "labelFa": "هومینگ محورها",
+      "category": "حرکت",
+      "template": "G28",
+      "verified": true,
+      "noteFa": "هومینگ تکی یا همه محورها"
+    },
+    "move_linear": {
+      "labelFa": "حرکت خطی محور",
+      "category": "حرکت",
+      "template": "G1",
+      "verified": true,
+      "noteFa": "حرکت خطی"
+    },
+    "disable_steppers": {
+      "labelFa": "خاموش کردن درایور موتورها",
+      "category": "حرکت",
+      "template": "M84",
+      "verified": true,
+      "noteFa": "آزادسازی موتورهای استپر"
+    },
+    "report_temp": {
+      "labelFa": "خواندن دما",
+      "category": "دما",
+      "template": "M105",
+      "verified": true,
+      "noteFa": "گزارش دمای نازل و بستر"
+    },
+    "report_settings": {
+      "labelFa": "خواندن تنظیمات فعال",
+      "category": "فرمور و حافظه",
+      "template": null,
+      "verified": false,
+      "noteFa": "در Klipper از فایل printer.cfg خوانده می‌شود"
+    },
+    "save_eeprom": {
+      "labelFa": "ذخیره تنظیمات در حافظه دائم",
+      "category": "فرمور و حافظه",
+      "template": null,
+      "verified": false,
+      "noteFa": "در Klipper با SAVE_CONFIG انجام می‌شود"
+    },
+    "load_eeprom": {
+      "labelFa": "بازیابی تنظیمات از حافظه",
+      "category": "فرمور و حافظه",
+      "template": null,
+      "verified": false,
+      "noteFa": "نیازمند ماکروی اختصاصی"
+    },
+    "factory_reset": {
+      "labelFa": "بازگردانی تنظیمات کارخانه",
+      "category": "فرمور و حافظه",
+      "template": null,
+      "verified": false,
+      "noteFa": "در Klipper از طریق بازنشانی printer.cfg انجام می‌شود"
+    },
+    "endstop_status": {
+      "labelFa": "خواندن وضعیت Endstopها",
+      "category": "سنسورها",
+      "template": "M119",
+      "verified": true,
+      "noteFa": "وضعیت سنسورهای حد"
+    },
+    "set_hotend_temp": {
+      "labelFa": "تنظیم دمای هات‌اند",
+      "category": "دما",
+      "template": "M104",
+      "verified": true,
+      "noteFa": "تنظیم دمای هدف اکسترودر"
+    },
+    "set_bed_temp": {
+      "labelFa": "تنظیم دمای صفحه داغ",
+      "category": "دما",
+      "template": "M140",
+      "verified": true,
+      "noteFa": "تنظیم دمای هدف صفحه داغ"
+    },
+    "allow_cold_extrusion": {
+      "labelFa": "لغو موقت قفل اکسترود سرد",
+      "category": "ایمنی اکسترودر",
+      "template": null,
+      "verified": false,
+      "noteFa": "در Klipper از min_extrude_temp در printer.cfg کنترل می‌شود"
+    }
+  }
+}

@@ -1,0 +1,139 @@
+<resources>
+    <string name="app_name">میکرتیون</string>
+
+    <!-- Navigation (12 tabs) -->
+    <string name="nav_connection">اتصال</string>
+    <string name="nav_motion">حرکت</string>
+    <string name="nav_sensors">سنسورها</string>
+    <string name="nav_cal_x">کالیبراسیون X</string>
+    <string name="nav_cal_y">کالیبراسیون Y</string>
+    <string name="nav_cal_z">کالیبراسیون Z</string>
+    <string name="nav_cal_nozzle">نازل اکسترودر</string>
+    <string name="nav_cal_extruder">موتور اکسترودر</string>
+    <string name="nav_motion_tuning">سرعت و شتاب</string>
+    <string name="nav_test_extruder">تست اکسترودر</string>
+    <string name="nav_test_bed">تست صفحه داغ</string>
+    <string name="nav_log">لاگ‌ها</string>
+    <string name="nav_about">درباره من</string>
+
+    <!-- About Dialog -->
+    <string name="about_title">درباره من</string>
+    <string name="about_body">میکرتیون یک ابزار تخصصی و بومی اندروید برای تست، پایش و کالیبراسیون پرینترهای سه‌بعدی (بهینه‌شده برای برد MW-X1 با میکروکنترلر STM32F407 و سینماتیک Cartesian) است.</string>
+    <string name="about_version_label">نسخه برنامه</string>
+    <string name="about_hw_label">پروفایل دستگاه مرجع</string>
+    <string name="about_hw_value">MW-X1 · STM32F407 · Cartesian · BLTouch</string>
+    <string name="about_developer_note">طراحی‌شده با تمرکز بر ایمنی سخت‌افزاری، ارتباط مستقیم USB OTG و رابط کاملاً راست‌به‌چپ فارسی.</string>
+
+    <!-- Full titles for TopAppBar -->
+    <string name="title_cal_x">کالیبراسیون محور X</string>
+    <string name="title_cal_y">کالیبراسیون محور Y</string>
+    <string name="title_cal_z">کالیبراسیون محور Z</string>
+    <string name="title_cal_nozzle">کالیبراسیون نوک نازل اکسترودر</string>
+    <string name="title_cal_extruder">کالیبراسیون موتور اکسترودر</string>
+    <string name="title_motion_tuning">تنظیم سرعت و شتاب محورها</string>
+    <string name="title_test_extruder">تست اکسترودر</string>
+    <string name="title_test_bed">تست صفحه داغ</string>
+    <string name="motion_disable_steppers">خاموش کردن کلیه درایورهای فعال موتورها</string>
+    <string name="cd_about">درباره من</string>
+
+    <!-- Safety -->
+    <string name="estop_button_label">توقف اضطراری</string>
+    <string name="estop_button_code">M112</string>
+    <string name="estop_banner_title">توقف اضطراری فعال شد</string>
+    <string name="estop_banner_body">دستور M112 خارج از صف ارسال شد و صف دستورات پاک شد. پیش از ادامه، برد پرینتر را ریست یا دوباره متصل کنید.</string>
+    <string name="estop_reset_action">ریست وضعیت اضطراری</string>
+    <string name="real_usb_badge">اتصال USB</string>
+
+    <!-- Common -->
+    <string name="cd_back">بازگشت</string>
+    <string name="cd_estop">ارسال فوری توقف اضطراری M112</string>
+    <string name="cd_theme_toggle">تغییر تم روشن و تیره</string>
+    <string name="cd_settings">تنظیمات دستگاه</string>
+    <string name="cd_search">جست‌وجو</string>
+    <string name="cd_clear">پاک کردن</string>
+    <string name="cd_send">ارسال دستور</string>
+    <string name="cd_share">اشتراک‌گذاری</string>
+    <string name="cd_pause">توقف پیمایش</string>
+    <string name="cd_resume">ادامه پیمایش</string>
+    <string name="cd_refresh">به‌روزرسانی</string>
+    <string name="cd_connect">اتصال</string>
+    <string name="cd_disconnect">قطع اتصال</string>
+    <string name="cd_warning">هشدار</string>
+    <string name="cd_status_connected">متصل</string>
+    <string name="cd_status_disconnected">قطع</string>
+    <string name="cancel">انصراف</string>
+    <string name="confirm">تأیید</string>
+    <string name="save">ذخیره</string>
+    <string name="close">بستن</string>
+    <string name="restore">بازگردانی</string>
+    <string name="backup">پشتیبان‌گیری</string>
+
+    <!-- Connection Screen -->
+    <string name="conn_title">اتصال</string>
+    <string name="conn_mode_cable">کابل</string>
+    <string name="conn_mode_wifi">وای‌فای</string>
+    <string name="firmware_label">نام فرمورک</string>
+    <string name="btn_connecting">در حال اتصال…</string>
+    <string name="conn_wifi_pending">تنظیمات وای‌فای بعداً اضافه می‌شود.</string>
+    <string name="connection_title">اتصال و فرمور</string>
+    <string name="connection_mode_usb">USB OTG (سریال)</string>
+    <string name="baud_rate_label">نرخ باود (Baud Rate)</string>
+    <string name="auto_connect_label">اتصال خودکار با وصل کابل USB</string>
+    <string name="btn_scan_usb">اسکن دستگاه‌های USB</string>
+    <string name="btn_connect">اتصال</string>
+    <string name="btn_disconnect">قطع اتصال</string>
+    <string name="status_disconnected">قطع</string>
+    <string name="status_requesting_permission">در انتظار مجوز USB…</string>
+    <string name="status_connecting">در حال اتصال…</string>
+    <string name="status_connected">متصل</string>
+    <string name="status_error">خطا در ارتباط</string>
+    <string name="status_estop">توقف اضطراری (M112)</string>
+    <string name="queue_status_title">صف دستورات سریال</string>
+    <string name="firmware_info_title">اطلاعات فرمور</string>
+    <string name="firmware_profile_title">پروفایل فرمور فعال</string>
+    <string name="firmware_read_info">خواندن اطلاعات (M115)</string>
+    <string name="firmware_read_settings">خواندن تنظیمات (M503)</string>
+    <string name="firmware_save_eeprom">ذخیره در حافظه (M500)</string>
+    <string name="firmware_load_eeprom">بازیابی حافظه (M501)</string>
+    <string name="firmware_factory_reset">تنظیمات کارخانه (M502)</string>
+    <string name="firmware_needs_support_title">نیازمند پشتیبانی فرمور</string>
+    <string name="factory_reset_dialog_title">تأیید بازگشت به تنظیمات کارخانه</string>
+    <string name="factory_reset_dialog_body">این عملیات مقادیر steps/mm، شتاب‌ها و افست‌ها را در رم پرینتر به مقادیر پیش‌فرض کارخانه بازمی‌گرداند. برای تأیید نهایی گزینه زیر را انتخاب کنید.</string>
+    <string name="factory_reset_double_confirm">متوجه‌ام و می‌خواهم تنظیمات کارخانه اعمال شود</string>
+    <string name="eeprom_mismatch_title">مغایرت پس از ذخیره در حافظه</string>
+    <string name="eeprom_match_message">ذخیره و بازخوانی با موفقیت انجام شد؛ همه مقادیر منطبق هستند.</string>
+    <string name="backup_export_title">پشتیبان‌گیری تنظیمات</string>
+    <string name="backup_restore_title">بازگردانی از فایل JSON</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">مشخصات دستگاه و تنظیمات</string>
+    <string name="settings_saved_snackbar">تنظیمات دستگاه ذخیره شد</string>
+    <string name="settings_section_hardware">مشخصات سخت‌افزار</string>
+    <string name="settings_section_bed_probe">بستر و سنسور BLTouch</string>
+    <string name="settings_section_safety">محدودیت‌های ایمنی و دما</string>
+    <string name="settings_section_appearance">ظاهر برنامه</string>
+    <string name="theme_system">مطابق سیستم</string>
+    <string name="theme_dark">تیره</string>
+    <string name="theme_light">روشن</string>
+
+    <!-- Log Screen -->
+    <string name="log_title">لاگ ارتباط سریال</string>
+    <string name="log_search_hint">جست‌وجو در دستورات و پاسخ‌ها…</string>
+    <string name="log_manual_hint">دستور G-code (مثلاً M115 یا M503)</string>
+    <string name="log_filter_all">همه</string>
+    <string name="log_filter_tx">ارسالی</string>
+    <string name="log_filter_rx">دریافتی</string>
+    <string name="log_filter_error">خطا و هشدار</string>
+    <string name="log_filter_system">سیستم</string>
+    <string name="log_empty_title">هنوز پیامی ثبت نشده است</string>
+    <string name="log_empty_hint">با اتصال به پرینتر، همه دستورات و پاسخ‌ها همراه با زمان در اینجا نمایش داده می‌شوند.</string>
+    <string name="log_clear_title">پاک کردن لاگ</string>
+    <string name="log_clear_body">آیا مطمئن هستید که همه خطوط ثبت‌شده در این نشست پاک شوند؟</string>
+    <string name="log_export_success">فایل لاگ آماده اشتراک‌گذاری شد</string>
+
+    <!-- Upcoming stage placeholders -->
+    <string name="stage_badge_next">مرحله بعد</string>
+    <string name="stage_2_desc">صفحه‌های حرکت دستی، هومینگ، نمایش زنده Endstopها و تست کامل BLTouch پس از تأیید شما در مرحله دوم پیاده‌سازی می‌شوند.</string>
+    <string name="stage_3_desc">ویزاردهای کالیبراسیون X/Y/Z، افست نازل مرحله‌به‌مرحله با روش کاغذ و تست موتور محور Z در مرحله سوم پیاده‌سازی می‌شوند.</string>
+    <string name="stage_4_desc">تنظیمات M201/M203/M204/M205، تست لرزش پله‌ای، نمودار زنده دمای هات‌اند و صفحه داغ و PID Autotune در مرحله چهارم پیاده‌سازی می‌شوند.</string>
+</resources>
