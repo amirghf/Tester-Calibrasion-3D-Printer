@@ -51,7 +51,7 @@ fun ExtruderTestScreen(
             onRefreshTemp()
             while (true) {
                 delay(2500L)
-                if (!uiState.isFirmwareCommandRunning && !uiState.isEmergencyStopped) onRefreshTemp()
+                onRefreshTemp()
             }
         }
     }

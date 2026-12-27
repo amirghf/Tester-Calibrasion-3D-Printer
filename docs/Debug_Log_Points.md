@@ -255,6 +255,8 @@
 - MT_DBG_30: ToolsEngine، cmd و task. دستور یا خطا.
 - MT_DBG_31: ToolsEngine، poll. تغییر وضعیت ورودی‌ها.
 - MT_DBG_32: VibrationEngine. نتیجه هر فرکانس (axis, f, rms) یا error.
+- MT_DBG_33 | 2.2 | PrinterViewModel.motionBlocked | حرکت دستی هنگام عملیات دیگر رد شد | motionBlocked | فقط هنگام عملیات نیمه‌کاره
+- MT_DBG_34 | 1.2 | PrinterViewModel.closeTransportInternal | پاک شدن وضعیت ارتباط | linkStateReset | با هر اتصال تازه یا قطع
 
 
 

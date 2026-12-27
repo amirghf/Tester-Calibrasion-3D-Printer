@@ -163,15 +163,44 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
     )
 
     val calibration = CalibrationEngine(viewModelScope) { command, timeout ->
-        commandQueue.enqueue(command, timeoutMs = timeout)
+        engineSend(command, timeout)
     }
 
     val tools = ToolsEngine(viewModelScope) { command, timeout ->
-        commandQueue.enqueue(command, timeoutMs = timeout)
+        engineSend(command, timeout)
     }
 
     val vibration = VibrationEngine(viewModelScope) { command, timeout ->
-        commandQueue.enqueue(command, timeoutMs = timeout)
+        engineSend(command, timeout)
+    }
+
+    private suspend fun engineSend(command: String, timeoutMs: Long): com.example.core.serial.CommandExecutionResult {
+        invalidateHomeIfMoving(command)
+        return commandQueue.enqueue(command, timeoutMs = timeoutMs)
+    }
+
+    /** After an outside move the app no longer knows the position. */
+    private fun invalidateHomeIfMoving(command: String) {
+        val text = command.trim().uppercase()
+        val moving = listOf("G0", "G1", "G28", "G92", "M18", "M84")
+            .any { text == it || text.startsWith("$it ") }
+        if (moving) {
+            _uiState.update {
+                it.copy(homedX = false, homedY = false, homedZ = false,
+                    pendingZWarningTarget = null, pendingZWarningStep = null)
+            }
+        }
+    }
+
+    private fun motionBlocked(): Boolean {
+        val cal = calibration.state.value
+        val blocked = cal.busy || cal.phase == CalPhase.READY || cal.phase == CalPhase.MOVED ||
+            tools.state.value.busy || vibration.state.value.phase == VibPhase.RUNNING
+        if (blocked) {
+            if (com.example.BuildConfig.DEBUG) android.util.Log.d("MT_DBG", "MT_DBG_33 motionBlocked")
+            emitSnackbar("یک عملیات دیگر نیمه‌کاره است. اول آن را تمام یا لغو کنید.")
+        }
+        return blocked
     }
 
     init {
@@ -529,6 +558,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
             emitSnackbar("ابتدا به پرینتر یا شبیه‌ساز متصل شوید")
             return
         }
+        invalidateHomeIfMoving(trimmed)
         viewModelScope.launch {
             commandQueue.enqueue(trimmed)
         }
@@ -641,27 +671,32 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun homeAxis(axis: Char?) = runProfileCommand(CommandKeys.HOME) { homeBase ->
-        val cmd = if (axis == null) homeBase else "$homeBase ${axis.uppercaseChar()}"
-        val res = commandQueue.enqueue(cmd, timeoutMs = 45_000L)
-        if (res.succeeded) {
-            _uiState.update { state ->
-                val ax = axis?.uppercaseChar()
-                state.copy(
-                    homedX = if (ax == null || ax == 'X') true else state.homedX,
-                    homedY = if (ax == null || ax == 'Y') true else state.homedY,
-                    homedZ = if (ax == null || ax == 'Z') true else state.homedZ,
-                    posX = if (ax == null || ax == 'X') 0.0 else state.posX,
-                    posY = if (ax == null || ax == 'Y') 0.0 else state.posY,
-                    posZ = if (ax == null || ax == 'Z') 10.0 else state.posZ
+        if (motionBlocked()) return@runProfileCommand
+        val ax = axis?.uppercaseChar()
+        val cmd = if (ax == null) homeBase else "$homeBase $ax"
+        var ok = commandQueue.enqueue(cmd, timeoutMs = 120_000L).succeeded
+        if (ok) ok = commandQueue.enqueue("M400", timeoutMs = 120_000L).succeeded
+        if (ok) {
+            val position = commandQueue.enqueue("M114")
+            ok = position.succeeded &&
+                position.responseLines.any { GcodeLineParser.parsePosition(it) != null }
+        }
+        if (ok) {
+            _uiState.update {
+                it.copy(
+                    homedX = if (ax == null || ax == 'X') true else it.homedX,
+                    homedY = if (ax == null || ax == 'Y') true else it.homedY,
+                    homedZ = if (ax == null || ax == 'Z') true else it.homedZ
                 )
             }
-            emitSnackbar(if (axis == null) "هومینگ همه محورها انجام شد" else "هومینگ محور ${axis.uppercaseChar()} انجام شد")
+            emitSnackbar("هومینگ انجام شد")
         } else {
-            emitSnackbar(res.errorReason ?: "خطا در هومینگ")
+            emitSnackbar("خطا در هومینگ یا خواندن موقعیت")
         }
     }
 
     fun jogAxis(axis: Char, sign: Int) {
+        if (motionBlocked()) return
         val state = _uiState.value
         if (!state.isConnected) {
             emitSnackbar("ابتدا به پرینتر یا شبیه‌ساز متصل شوید")
@@ -719,6 +754,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun confirmPendingZMove() {
+        if (motionBlocked()) return
         val state = _uiState.value
         val target = state.pendingZWarningTarget ?: return
         val step = state.pendingZWarningStep ?: state.selectedJogStepMm
@@ -755,6 +791,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun disableAllSteppers() = runProfileCommand(CommandKeys.DISABLE_STEPPERS) { cmd ->
+        if (motionBlocked()) return@runProfileCommand
         val res = commandQueue.enqueue(cmd)
         if (res.succeeded) {
             _uiState.update { it.copy(homedX = false, homedY = false, homedZ = false) }
@@ -772,11 +809,36 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun refreshTemperatures() = runProfileCommand(CommandKeys.REPORT_TEMP) { cmd ->
-        commandQueue.enqueue(cmd)
+    private var temperaturePollRunning = false
+
+    fun refreshTemperatures() {
+        if (!_uiState.value.isConnected || temperaturePollRunning) return
+        val profile = _uiState.value.activeProfile ?: return
+        if (!profile.isSupported(CommandKeys.REPORT_TEMP)) return
+        val command = profile.commandFor(CommandKeys.REPORT_TEMP)?.template ?: return
+        temperaturePollRunning = true
+        viewModelScope.launch {
+            try {
+                commandQueue.enqueue(command)
+            } finally {
+                temperaturePollRunning = false
+            }
+        }
     }
 
-    fun setHotendTarget(targetC: Double) = runProfileCommand(CommandKeys.SET_HOTEND_TEMP) { cmdBase ->
+    /** Heater commands are never dropped because another command is running. */
+    private fun runHeaterCommand(commandKey: String, block: suspend (String) -> Unit) {
+        if (!_uiState.value.isConnected) {
+            emitSnackbar("ابتدا به پرینتر متصل شوید")
+            return
+        }
+        val profile = _uiState.value.activeProfile ?: return
+        if (!profile.isSupported(commandKey)) return
+        val template = profile.commandFor(commandKey)?.template ?: return
+        viewModelScope.launch { block(template) }
+    }
+
+    fun setHotendTarget(targetC: Double) = runHeaterCommand(CommandKeys.SET_HOTEND_TEMP) { cmdBase ->
         val maxCap = _uiState.value.machineConfig.hotendMaxTempC.toDouble()
         val safeTarget = targetC.coerceIn(0.0, maxCap)
         if (targetC > maxCap) {
@@ -811,7 +873,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun setBedTarget(targetC: Double) = runProfileCommand(CommandKeys.SET_BED_TEMP) { cmdBase ->
+    fun setBedTarget(targetC: Double) = runHeaterCommand(CommandKeys.SET_BED_TEMP) { cmdBase ->
         val maxCap = _uiState.value.machineConfig.bedMaxTempC.toDouble()
         val safeTarget = targetC.coerceIn(0.0, maxCap)
         if (targetC > maxCap) {
@@ -868,6 +930,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
 
     /** direction: +1 = اکسترود (پایین دادن فیلامنت), -1 = رترکت (بالا کشیدن فیلامنت) */
     fun moveFilament(direction: Int) {
+        if (motionBlocked()) return
         val state = _uiState.value
         if (!state.isConnected) {
             emitSnackbar("ابتدا به پرینتر متصل شوید")
@@ -942,6 +1005,18 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
         activeTransport?.close()
         activeTransport = null
         activeUsbDeviceName = null
+        calibration.reset()
+        tools.reset()
+        vibration.stop()
+        _uiState.update {
+            it.copy(
+                homedX = false, homedY = false, homedZ = false,
+                pendingZWarningTarget = null, pendingZWarningStep = null,
+                hotendCommandedTargetC = null, bedCommandedTargetC = null,
+                allowColdExtrusion = false
+            )
+        }
+        if (com.example.BuildConfig.DEBUG) android.util.Log.d("MT_DBG", "MT_DBG_34 linkStateReset")
     }
 
     private fun appendLog(direction: LogDirection, message: String, isPriority: Boolean = false) {

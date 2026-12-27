@@ -55,6 +55,9 @@ class SerialCommandQueue(
     private var disconnectJob: Job? = null
     private var workerJob: Job? = null
 
+    @Volatile
+    private var activeItem: QueuedCommand? = null
+
     private var queueChannel = Channel<QueuedCommand>(Channel.UNLIMITED)
     private val lineCounter = AtomicInteger(1)
     private val sentHistory = ConcurrentHashMap<Int, String>()
@@ -112,6 +115,13 @@ class SerialCommandQueue(
         readerJob = null
         disconnectJob = null
         workerJob = null
+
+        activeItem?.let { item ->
+            item.deferred.complete(
+                CommandExecutionResult(item.rawCommand, false, emptyList(), "ارتباط سریال قطع شد")
+            )
+        }
+        activeItem = null
 
         purgeQueue("ارتباط سریال قطع شد")
         activeError = "ارتباط سریال قطع شد"
@@ -198,7 +208,9 @@ class SerialCommandQueue(
 
             _metrics.update { it.copy(pendingCount = remaining, inFlightCommand = item.rawCommand, isBusy = false) }
 
+            activeItem = item
             val result = executeWithRetry(currentTransport, item)
+            activeItem = null
             _metrics.update { it.copy(inFlightCommand = null, isBusy = false) }
             item.deferred.complete(result)
         }

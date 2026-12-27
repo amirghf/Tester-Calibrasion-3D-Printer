@@ -104,9 +104,15 @@ class VibrationEngine(
         }
     }
 
+    private var lastAxis = 'X'
+    private var lastZeta = 0.1
+
     fun save() {
+        val best = _state.value.best
         scope.launch {
-            val result = send("M500", 15_000L)
+            send("M501", 15_000L)
+            var result = send("M593 $lastAxis F${f(best.toDouble())} D${f(lastZeta)}", 15_000L)
+            if (result.succeeded) result = send("M500", 15_000L)
             _state.update {
                 if (result.succeeded) it.copy(saved = true)
                 else it.copy(error = result.errorReason.orEmpty())
@@ -121,6 +127,8 @@ class VibrationEngine(
         val zeta = ToolsMath.parseZeta(lines)[if (axis == 'X') 0 else 1]
         val oldFrequency = values[if (axis == 'X') 6 else 7]
         val oldTravel = values[4]
+        lastAxis = axis
+        lastZeta = zeta
         var chosen: Double? = null
         try {
             cmd("G28", 120_000L)
@@ -145,11 +153,11 @@ class VibrationEngine(
                 for (move in 0 until 6) {
                     if (stopRequested) break
                     val target = if (move % 2 == 0) 120 else 80
+                    recorder.start()
                     cmd("G1 $axis$target F6000", 60_000L)
                     cmd("M400", 60_000L)
-                    recorder.start()
-                    delay(500L)
-                    val samples = recorder.stop()
+                    delay(400L)
+                    val samples = recorder.stop().takeLast(100)
                     val value = VibrationMath.rms(samples)
                     check(value >= 0.0) { "sensor" }
                     total += value

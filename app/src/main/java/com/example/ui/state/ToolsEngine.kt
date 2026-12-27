@@ -113,10 +113,20 @@ class ToolsEngine(
     }
 
     fun save() = task {
-        val expected = _state.value.values
+        val v = _state.value.values
+        val zeta = _state.value.zeta
+        val sCurve = _state.value.sCurve
+        if (v.size != 8) error("value")
+        send("M501", 15_000L) // restore everything a test may have changed
+        cmd("M203 X${f(v[0])} Y${f(v[1])} Z${f(v[2])}")
+        cmd("M204 P${f(v[3])} T${f(v[4])}")
+        cmd("M205 J${String.format(Locale.US, "%.3f", v[5])} C${if (sCurve) 1 else 0}")
+        cmd("M593 X F${f(v[6])} D${f(zeta[0])}")
+        cmd("M593 Y F${f(v[7])} D${f(zeta[1])}")
         cmd("M500")
         read()
-        if (_state.value.values != expected) error("verify")
+        val now = _state.value.values
+        if (now.indices.any { abs(now[it] - v[it]) > 0.06 }) error("verify")
         _state.update { it.copy(applied = false, saved = true) }
     }
 
