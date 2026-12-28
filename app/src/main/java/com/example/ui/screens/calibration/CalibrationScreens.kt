@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
@@ -44,6 +45,8 @@ fun AxisCalibrationScreen(
     DisposableEffect(Unit) { onDispose { if (isE) engine.leaveExtruder() } }
 
     CalFrame(modifier, s, axis, connected, engine) {
+        HelpCard(HelpTexts.cal(axis))
+        if (!isE) CalResults(s, axis, engine, connected && !s.busy)
         LcdValue(stringResource(R.string.cal_steps), if (s.axis == axis) fmt(s.steps) else "—",
             LcdColors.value, Modifier.fillMaxWidth())
         if (isE && s.temp != null) {
@@ -68,7 +71,11 @@ fun AxisCalibrationScreen(
             CalPhase.MOVED -> {
                 Text(stringResource(R.string.cal_question, distance),
                     style = MaterialTheme.typography.titleMedium)
-                BigButton(stringResource(R.string.cal_yes_save), free) { engine.answerYes() }
+                if (isE) {
+                    BigButton(stringResource(R.string.cal_yes_save), free) { engine.answerYes() }
+                } else {
+                    BigButton("دقیقاً درست بود", free) { engine.answerNo(engine.distance(axis)) }
+                }
                 OutlinedTextField(
                     value = measured,
                     onValueChange = { measured = it; inputError = false },
@@ -109,6 +116,7 @@ fun NozzleCalibrationScreen(
     LaunchedEffect(connected) { if (!connected) engine.reset() }
 
     CalFrame(modifier, s, 'N', connected, engine) {
+        HelpCard(HelpTexts.cal('N'))
         val phase = if (s.axis == 'N') s.phase else CalPhase.IDLE
         val free = connected && !s.busy
         LcdValue(stringResource(R.string.nozzle_offset),
@@ -193,5 +201,33 @@ private fun CalFrame(
 private fun BigButton(text: String, enabled: Boolean, onClick: () -> Unit) {
     Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(56.dp)) {
         Text(text)
+    }
+}
+
+@Composable
+private fun CalResults(s: CalState, axis: Char, engine: CalibrationEngine, free: Boolean) {
+    val prefs = LocalContext.current.getSharedPreferences("cal_history", 0)
+    var history by remember(axis) { mutableStateOf(prefs.getString("h$axis", "").orEmpty()) }
+    LaunchedEffect(s.report) {
+        if (s.axis == axis && s.report.isNotEmpty() && !history.contains(s.report)) {
+            history = (listOf(s.report) + history.split("\n\n").filter { it.isNotEmpty() })
+                .take(10).joinToString("\n\n")
+            prefs.edit().putString("h$axis", history).apply()
+        }
+    }
+    if (s.axis == axis && s.samples.isNotEmpty()) {
+        Text("تست‌ها: ${s.samples.size} از حداقل ۵")
+        s.samples.forEachIndexed { i, p ->
+            LtrText(text = "${i + 1}) ${fmt(p.first)} → ${fmt(p.second)} mm")
+        }
+        if (s.phase != CalPhase.DONE) LtrText(text = "Average: ${fmt(engine.average())}")
+        if (s.samples.size >= 5 && s.phase == CalPhase.READY) {
+            BigButton("ذخیره میانگین", free) { engine.saveAverage() }
+        }
+    }
+    if (history.isNotEmpty()) {
+        var show by rememberSaveable { mutableStateOf(false) }
+        TextButton(onClick = { show = !show }) { Text("سوابق کالیبراسیون") }
+        if (show) LtrText(text = history)
     }
 }

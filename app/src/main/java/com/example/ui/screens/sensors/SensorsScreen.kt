@@ -26,7 +26,7 @@ fun SensorsScreen(
         if (!connected) engine.reset()
         while (connected && !blocked) {
             engine.poll()
-            delay(2000L)
+            delay(150L)
         }
     }
     val temps = uiState.temperatures

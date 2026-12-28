@@ -69,6 +69,8 @@ class ToolsEngine(
     private val _state = MutableStateFlow(ToolsState())
     val state: StateFlow<ToolsState> = _state.asStateFlow()
 
+    private var pollCount = 0
+
     suspend fun poll() {
         if (_state.value.busy) return
         val result = send("M119", 10_000L)
@@ -77,7 +79,7 @@ class ToolsEngine(
             if (inputs != _state.value.inputs) log("31", "inputs=$inputs")
             _state.update { it.copy(inputs = inputs) }
         }
-        send("M105", 10_000L)
+        if (pollCount++ % 10 == 0) send("M105", 10_000L)
     }
 
     fun bltouch(command: String) = task { cmd(command) }

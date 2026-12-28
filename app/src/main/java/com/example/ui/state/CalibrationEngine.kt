@@ -23,6 +23,8 @@ data class CalState(
     val logicalZ: Double = 6.0,
     val temp: Double? = null,
     val error: CalError = CalError.NONE,
+    val samples: List<Pair<Double, Double>> = emptyList(),
+    val report: String = "",
     val detail: String = ""
 )
 
@@ -52,7 +54,15 @@ class CalibrationEngine(
     private var meshWasOn = false
     private var softWasOn = true
 
-    fun distance(axis: Char): Double = if (axis == 'Z') 50.0 else 100.0
+    fun distance(axis: Char): Double {
+        val sizes = when (axis) {
+            'X' -> listOf(40.0, 60.0, 80.0, 100.0, 120.0)
+            'Y' -> listOf(20.0, 40.0, 60.0, 80.0, 100.0)
+            'Z' -> listOf(10.0, 20.0, 30.0, 40.0, 50.0)
+            else -> return 100.0
+        }
+        return sizes[_state.value.samples.size % sizes.size]
+    }
 
     fun start(axis: Char) = launchTask {
         _state.value = CalState(axis = axis, busy = true)
@@ -96,13 +106,42 @@ class CalibrationEngine(
     /** measured = real travelled distance in mm */
     fun answerNo(measured: Double) = launchTask {
         val axis = _state.value.axis ?: return@launchTask
-        val next = CalMath.newSteps(_state.value.steps, distance(axis), measured)
+        val commanded = distance(axis)
+        val next = CalMath.newSteps(_state.value.steps, commanded, measured)
             ?: throw CalFail(CalError.BAD_VALUE, f(measured))
-        cmd("M92 $axis${f(next)}")
-        verifySteps(axis, next)
-        _state.update { it.copy(steps = next, round = it.round + 1) }
+        if (axis == 'E') {
+            cmd("M92 E${f(next)}")
+            verifySteps(axis, next)
+            _state.update { it.copy(steps = next, round = it.round + 1) }
+        } else {
+            _state.update { it.copy(samples = it.samples + (commanded to measured), round = it.round + 1) }
+            log("38", "axis=$axis commanded=$commanded measured=$measured steps=$next")
+        }
         goToStart(axis)
         setPhase(CalPhase.READY)
+    }
+
+    fun average(): Double {
+        val s = _state.value
+        if (s.samples.isEmpty()) return s.steps
+        return CalMath.round2(s.samples.map { s.steps * it.first / it.second }.average())
+    }
+
+    fun saveAverage() = launchTask {
+        val s = _state.value
+        val axis = s.axis ?: return@launchTask
+        if (s.samples.size < 5) return@launchTask
+        val each = s.samples.map { s.steps * it.first / it.second }
+        val avg = average()
+        cmd("M92 $axis${f(avg)}")
+        verifySteps(axis, avg)
+        save()
+        val date = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(java.util.Date())
+        val rows = s.samples.mapIndexed { i, p -> "${i + 1}) ${f(p.first)} → ${f(p.second)} | ${f(each[i])}" }
+        val report = "$date  $axis\nold ${f(s.steps)}\n" + rows.joinToString("\n") +
+            "\naverage ${f(avg)}  spread ${f(each.max() - each.min())}"
+        _state.update { it.copy(report = report, steps = avg) }
+        setPhase(CalPhase.DONE)
     }
 
     fun answerYes() = launchTask {

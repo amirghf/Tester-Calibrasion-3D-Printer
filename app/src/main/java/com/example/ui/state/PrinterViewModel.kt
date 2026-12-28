@@ -199,7 +199,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
     private fun motionBlocked(): Boolean {
         val cal = calibration.state.value
         val blocked = cal.busy || cal.phase == CalPhase.READY || cal.phase == CalPhase.MOVED ||
-            tools.state.value.busy || vibration.state.value.phase == VibPhase.RUNNING
+            tools.state.value.busy || vibration.state.value.phase in listOf(VibPhase.RUNNING, VibPhase.ASK)
         if (blocked) {
             if (com.example.BuildConfig.DEBUG) android.util.Log.d("MT_DBG", "MT_DBG_33 motionBlocked")
             emitSnackbar("یک عملیات دیگر نیمه‌کاره است. اول آن را تمام یا لغو کنید.")
@@ -217,7 +217,7 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
             }
         }
         calibration.isBlocked = {
-            tools.state.value.busy || vibration.state.value.phase == VibPhase.RUNNING
+            tools.state.value.busy || vibration.state.value.phase in listOf(VibPhase.RUNNING, VibPhase.ASK)
         }
         viewModelScope.launch {
             prefsRepo.machineConfig.collect { saved ->
@@ -739,18 +739,6 @@ class PrinterViewModel(application: Application) : AndroidViewModel(application)
             return
         }
         val ax = axis.uppercaseChar()
-        val isHomed = when (ax) {
-            'X' -> state.homedX
-            'Y' -> state.homedY
-            'Z' -> state.homedZ
-            else -> false
-        }
-        if (!isHomed) {
-            appendLog(LogDirection.WARN, "حرکت محور $ax متوقف شد: محور ابتدا باید هوم شود.")
-            emitSnackbar("ایمنی: ابتدا محور $ax را هوم کنید")
-            return
-        }
-
         val delta = state.selectedJogStepMm * sign
         val current = when (ax) {
             'X' -> state.posX

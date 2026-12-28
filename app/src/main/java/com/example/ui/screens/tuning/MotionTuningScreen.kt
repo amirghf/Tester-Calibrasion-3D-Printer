@@ -63,17 +63,31 @@ fun MotionTuningScreen(
     val free = connected && !blocked && !s.busy
 
     val field: @Composable (Int, Int) -> Unit = { i, label ->
-        OutlinedTextField(
-            value = texts[i],
-            onValueChange = { new -> texts = texts.toMutableList().also { it[i] = new } },
-            label = { Text(stringResource(label)) },
-            enabled = loaded && free,
-            singleLine = true,
-            isError = loaded && !fieldOk(i),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
-            modifier = Modifier.fillMaxWidth()
-        )
+        val top = listOf(500f, 500f, 30f, 3000f, 3000f, 0.2f, 80f, 80f, 0.5f, 0.5f, 5000f, 5000f, 500f)[i]
+        val n = (numbers[i] ?: 0.0).toFloat().coerceAtLeast(0f)
+        val format = if (i == 5) "%.3f" else if (i == 8 || i == 9) "%.2f" else "%.1f"
+        Column {
+            OutlinedTextField(
+                value = texts[i],
+                onValueChange = { new -> texts = texts.toMutableList().also { it[i] = new } },
+                label = { Text(stringResource(label)) },
+                enabled = loaded && free,
+                singleLine = true,
+                isError = loaded && !fieldOk(i),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Slider(
+                value = n,
+                onValueChange = { v ->
+                    texts = texts.toMutableList().also { it[i] = String.format(java.util.Locale.US, format, v) }
+                },
+                valueRange = 0f..maxOf(top, n),
+                enabled = loaded && free
+            )
+            HelpCard(HelpTexts.tune[i])
+        }
     }
 
     LcdScreen(modifier) {
@@ -118,6 +132,7 @@ fun MotionTuningScreen(
                 Text(stringResource(R.string.tune_scurve), Modifier.weight(1f))
                 Switch(checked = sCurve, onCheckedChange = { sCurve = it }, enabled = loaded && free)
             }
+            HelpCard(HelpTexts.SCURVE)
             AppNotice(MessageLevel.INFO, stringResource(R.string.tune_hint))
         }
         LcdPanel {
