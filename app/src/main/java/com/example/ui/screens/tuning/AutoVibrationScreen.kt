@@ -42,7 +42,7 @@ fun AutoVibration(
 
     LcdScreen(modifier) {
         LcdPanel {
-            HelpCard("گوشی را محکم به قطعه متحرک بچسبان: برای X و Z روی کله، برای Y روی صفحه. شیشه خالی باشد، کابل گیر نکند و کنار دستگاه بمان. سرعت و شتاب تا حد فرمویر بالا می‌رود.")
+            HelpCard("گوشی را محکم به قطعه متحرک بچسبان: برای X و Z روی کله، برای Y روی صفحه. قبل از شروع هد و صفحه را وسط ببر (برای Z حداقل ۶ سانتی‌متر بالای هد خالی باشد)، شیشه خالی باشد، کابل گیر نکند و کنار دستگاه بمان. سرعت و شتاب تا حد فرمویر بالا می‌رود.")
             if (!connected) Text(stringResource(R.string.cal_connect))
             if (!recorder.available) Text(stringResource(R.string.vib_no_sensor))
             listOf('X', 'Y', 'Z').forEach { axis ->

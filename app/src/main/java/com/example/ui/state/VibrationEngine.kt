@@ -91,6 +91,7 @@ class VibrationEngine(
     private var current = DoubleArray(14)
     private var hasAccel = false
     private var atHigh = false
+    private var positioned = false
     @Volatile private var stopRequested = false
 
     fun stop() { stopRequested = true }
@@ -102,6 +103,7 @@ class VibrationEngine(
     fun start(axis: Char, recorder: AccelRecorder, keepRam: Boolean = false) {
         if (_state.value.phase == VibPhase.RUNNING) return
         stopRequested = false
+        positioned = false
         _state.value = VibState(phase = VibPhase.RUNNING, axis = axis, total = if (axis == 'Z') 27 else 74,
             action = "آماده‌سازی و Home")
         scope.launch {
@@ -122,6 +124,15 @@ class VibrationEngine(
                 withContext(NonCancellable) {
                     send("M400", 120_000L)
                     if (loaded && !keep) writeAll(original)
+                    if (positioned) {
+                        if (axis == 'Z') {
+                            send("G1 Z10 F600", 60_000L)
+                        } else {
+                            send("G1 X100 Y100 F1200", 60_000L)
+                            send("G1 Z0 F600", 60_000L)
+                        }
+                        send("M400", 90_000L)
+                    }
                 }
                 _state.update {
                     it.copy(phase = when {
@@ -196,11 +207,16 @@ class VibrationEngine(
 
     private suspend fun run(axis: Char, recorder: AccelRecorder) {
         val z = axis == 'Z'
-        cmd("G28", 120_000L)
         cmd("G90")
         cmd("M211 S1")
-        cmd("G1 Z${if (z) 10 else 20} F600", 60_000L)
-        if (!z) cmd("G1 X20 Y20 F1200", 60_000L)
+        if (z) {
+            cmd("G92 Z10")
+        } else {
+            cmd("G92 X100 Y100 Z0")
+            cmd("G1 Z10 F600", 60_000L)
+            cmd("G1 X20 Y20 F1200", 60_000L)
+        }
+        positioned = true
         cmd("M400", 90_000L)
         atHigh = false
         recorder.start()
@@ -326,7 +342,6 @@ class VibrationEngine(
             current[index] = actual
             used++
             val r = test("${names[index]} = ${f(actual)}", axis, recorder)
-            checkSteps(axis)
             if (r > limit) { reason = "vibration"; break }
             accepted = maxOf(accepted, actual)
             if (clamped) { reason = "firmware"; break }
@@ -337,16 +352,6 @@ class VibrationEngine(
         apply(index)
         if (!speed) apply(4)
         log(35, "p=$index accepted=$accepted stop=$reason")
-    }
-
-    private suspend fun checkSteps(axis: Char) {
-        cmd("G1 ${axis}2 F600", 60_000L)
-        cmd("M400", 60_000L)
-        val hit = ToolsMath.parseInputs(cmd("M119"))
-            .any { it.key.startsWith("${axis}_min", true) && it.value }
-        check(!hit) { "جا انداختن استپ در محور $axis. دوباره Home کن." }
-        cmd("G1 ${axis}${if (axis == 'Z') 10 else 20} F600", 60_000L)
-        atHigh = false
     }
 
     private suspend fun combine(axis: Char, fi: Int, di: Int, recorder: AccelRecorder) {

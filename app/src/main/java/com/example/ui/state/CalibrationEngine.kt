@@ -117,7 +117,7 @@ class CalibrationEngine(
             _state.update { it.copy(samples = it.samples + (commanded to measured), round = it.round + 1) }
             log("38", "axis=$axis commanded=$commanded measured=$measured steps=$next")
         }
-        goToStart(axis)
+        goToStart(axis, first = false)
         setPhase(CalPhase.READY)
     }
 
@@ -257,15 +257,15 @@ class CalibrationEngine(
         cmd("M500")
     }
 
-    private suspend fun goToStart(axis: Char) {
+    private suspend fun goToStart(axis: Char, first: Boolean = true) {
         if (axis == 'E') {
             cmd("M302 P0")
             heat()
             return
         }
         cmd("M420 S0")
-        cmd("G28", 120_000L)
         cmd("G90")
+        if (first) cmd(if (axis == 'Z') "G92 Z20" else "G92 X20 Y20 Z10")
         cmd("G1 Z20 F600", 60_000L)
         if (axis != 'Z') cmd("G1 X20 Y20 F1200", 60_000L)
         cmd("M400", 90_000L)

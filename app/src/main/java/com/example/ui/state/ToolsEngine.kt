@@ -105,14 +105,16 @@ class ToolsEngine(
         val values = _state.value.values
         val speed = if (axis == 'X') values[0] else values[1]
         val feed = f(speed * 60.0)
-        cmd("G28", 120_000L)
         cmd("G90")
-        cmd("G1 Z20 F600", 60_000L)
+        cmd("G92 X100 Y100 Z0")
+        cmd("G1 Z10 F600", 60_000L)
         cmd("G1 X20 Y20 F1200", 60_000L)
         repeat(5) {
             cmd("G1 ${axis}110 F$feed", 90_000L)
             cmd("G1 ${axis}20 F$feed", 90_000L)
         }
+        cmd("G1 X100 Y100 F1200", 60_000L)
+        cmd("G1 Z0 F600", 60_000L)
         cmd("M400", 120_000L)
     }
 
