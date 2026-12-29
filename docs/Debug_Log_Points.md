@@ -254,10 +254,10 @@
 - MT_DBG_29 | 3.2 تا 6.2 | CalibrationEngine.kt، setPhase | مرحله ویزارد | axis=X,Y,Z,E,N و phase=READY,MOVED,DONE,IDLE | ترتیب READY، MOVED، DONE
 - MT_DBG_30: ToolsEngine، cmd و task. دستور یا خطا.
 - MT_DBG_31: ToolsEngine، poll. تغییر وضعیت ورودی‌ها.
-- MT_DBG_32: VibrationEngine. مقدار هر تنظیم و rms در لرزش‌گیری.
+- MT_DBG_32: VibrationEngine.test؛ مرحله لرزش؛ شماره تست، عنوان و مقدار rms. درست: عدد صفر یا مثبت.
 - MT_DBG_33 | 2.2 | PrinterViewModel.motionBlocked | حرکت دستی هنگام عملیات دیگر رد شد | motionBlocked | فقط هنگام عملیات نیمه‌کاره
 - MT_DBG_34 | 1.2 | PrinterViewModel.closeTransportInternal | پاک شدن وضعیت ارتباط | linkStateReset | با هر اتصال تازه یا قطع
-- MT_DBG_35 | 11.2 | AppNavigation.AboutMeDialog | باز شدن درباره من | about | با هر باز شدن یک خط
+- MT_DBG_35: VibrationEngine.start و ladder؛ مرحله لرزش؛ error=متن خطا، یا accepted=مقدار قبول‌شده و stop=دلیل توقف (firmware، vibration، distance، rejected، steps). درست: بدون error. (توجه: شماره 35 قبلاً برای AppNavigation.AboutMeDialog نیز استفاده شده بود)
 - MT_DBG_36 | 1.2 | PrinterViewModel.connectWifi | wifi=connected یا failed
 - MT_DBG_37 | 1.2 | PrinterViewModel.scanWifi | found=آدرس یا null
 - MT_DBG_38 | 3.2، 4.2، 5.2 | CalibrationEngine.answerNo | محور، مقدار فرمان، اندازه، Steps

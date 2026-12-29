@@ -447,7 +447,7 @@ fun MakerTuneAppShell(viewModel: PrinterViewModel) {
                             }
 
                             composable(Routes.MOTION_TUNING) {
-                                TuningHost(viewModel.tools, viewModel.vibration, uiState.isConnected, calibrationActive)
+                                TuningHost(viewModel.tools, viewModel.vibration, uiState.isConnected, calibrationActive, { viewModel.triggerEmergencyStop() })
                             }
 
                             composable(Routes.TEST_EXTRUDER) {
