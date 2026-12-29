@@ -34,6 +34,17 @@ fun SensorsScreen(
     LcdScreen(modifier) {
         if (!connected) Text(stringResource(R.string.cal_connect))
         LcdPanel {
+            Text(stringResource(R.string.sensor_temps))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LcdValue(stringResource(R.string.sensor_nozzle),
+                    "${temps.hotendCurrent ?: "—"} / ${temps.hotendTarget ?: "—"}",
+                    LcdColors.value, Modifier.weight(1f))
+                LcdValue(stringResource(R.string.sensor_bed),
+                    "${temps.bedCurrent ?: "—"} / ${temps.bedTarget ?: "—"}",
+                    LcdColors.value, Modifier.weight(1f))
+            }
+        }
+        LcdPanel {
             Text(stringResource(R.string.sensor_limits))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Input("X", s.inputs["x_min"], Modifier.weight(1f))
@@ -60,17 +71,6 @@ fun SensorsScreen(
                 ) { Text(stringResource(label)) }
             }
             if (s.error.isNotEmpty()) LtrText(text = s.error)
-        }
-        LcdPanel {
-            Text(stringResource(R.string.sensor_temps))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LcdValue(stringResource(R.string.sensor_nozzle),
-                    "${temps.hotendCurrent ?: "—"} / ${temps.hotendTarget ?: "—"}",
-                    LcdColors.value, Modifier.weight(1f))
-                LcdValue(stringResource(R.string.sensor_bed),
-                    "${temps.bedCurrent ?: "—"} / ${temps.bedTarget ?: "—"}",
-                    LcdColors.value, Modifier.weight(1f))
-            }
         }
     }
 }
