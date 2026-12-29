@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -64,29 +67,71 @@ fun MotionTuningScreen(
 
     val field: @Composable (Int, Int) -> Unit = { i, label ->
         val top = listOf(500f, 500f, 30f, 3000f, 3000f, 0.2f, 80f, 80f, 0.5f, 0.5f, 5000f, 5000f, 500f)[i]
+        val steps = when (i) {
+            0, 1 -> listOf(1.0, 5.0, 10.0)
+            2 -> listOf(0.5, 1.0, 5.0)
+            3, 4 -> listOf(10.0, 50.0, 100.0)
+            5 -> listOf(0.001, 0.005, 0.01)
+            6, 7 -> listOf(1.0, 5.0, 10.0)
+            8, 9 -> listOf(0.01, 0.05, 0.1)
+            12 -> listOf(5.0, 10.0, 50.0)
+            else -> listOf(10.0, 100.0, 500.0)
+        }
+        var step by remember { mutableStateOf(steps[1]) }
+        val format = if (i == 5) "%.3f" else "%.2f"
         val n = (numbers[i] ?: 0.0).toFloat().coerceAtLeast(0f)
-        val format = if (i == 5) "%.3f" else if (i == 8 || i == 9) "%.2f" else "%.1f"
-        Column {
-            OutlinedTextField(
-                value = texts[i],
-                onValueChange = { new -> texts = texts.toMutableList().also { it[i] = new } },
-                label = { Text(stringResource(label)) },
-                enabled = loaded && free,
-                singleLine = true,
-                isError = loaded && !fieldOk(i),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
-                modifier = Modifier.fillMaxWidth()
-            )
-            Slider(
-                value = n,
-                onValueChange = { v ->
-                    texts = texts.toMutableList().also { it[i] = String.format(java.util.Locale.US, format, v) }
-                },
-                valueRange = 0f..maxOf(top, n),
-                enabled = loaded && free
-            )
-            HelpCard(HelpTexts.tune[i])
+        fun set(value: Double) {
+            texts = texts.toMutableList().also {
+                it[i] = String.format(java.util.Locale.US, format, value.coerceAtLeast(0.0))
+            }
+        }
+        OutlinedCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = { set((numbers[i] ?: 0.0) - step) },
+                            enabled = loaded && free
+                        ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+                        OutlinedTextField(
+                            value = texts[i],
+                            onValueChange = { new -> texts = texts.toMutableList().also { it[i] = new } },
+                            enabled = loaded && free,
+                            singleLine = true,
+                            isError = loaded && !fieldOk(i),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            textStyle = MaterialTheme.typography.titleLarge.copy(
+                                textAlign = TextAlign.Center, textDirection = TextDirection.Ltr
+                            ),
+                            modifier = Modifier.weight(1f)
+                        )
+                        FilledTonalButton(
+                            onClick = { set((numbers[i] ?: 0.0) + step) },
+                            enabled = loaded && free
+                        ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+                    }
+                    Slider(
+                        value = n,
+                        onValueChange = { set(it.toDouble()) },
+                        valueRange = 0f..maxOf(top, n),
+                        enabled = loaded && free
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        steps.forEach { option ->
+                            if (option == step) {
+                                Button(onClick = {}) { Text("±$option") }
+                            } else {
+                                OutlinedButton(onClick = { step = option }) { Text("±$option") }
+                            }
+                        }
+                    }
+                }
+                HelpCard(HelpTexts.tune[i])
+            }
         }
     }
 
@@ -145,6 +190,7 @@ fun MotionTuningScreen(
                 )
             }
             AppNotice(MessageLevel.WARNING, stringResource(R.string.tune_warn))
+            AppNotice(MessageLevel.WARNING, "قبل از تست، هد و صفحه را دستی به وسط ببر. Home انجام نمی‌شود.")
             Action(R.string.tune_test_x, free && loaded && !changed) { engine.testMove('X') }
             Action(R.string.tune_test_y, free && loaded && !changed) { engine.testMove('Y') }
             Action(R.string.tune_save, free && s.applied && !changed) { engine.save() }
